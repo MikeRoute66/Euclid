@@ -2,7 +2,49 @@
 const Tutorial=(()=>{
  const q=s=>document.querySelector(s),KEY='euclid-tutorial-v1',cache=new Map();
  let current=null,exercise=null,selection=null,answers=[],done=false,progress={completed:[],last:null};
- let menuState=null,advanceTimer=null;
+ let menuState=null,advanceTimer=null,onboarding=false,played=false,arrowFrame,lastArrowTarget=null;
+ const PLAY_KEY='euclid-play-started-v1';
+ try{played=localStorage.getItem(PLAY_KEY)==='1'}catch{}
+ function play(){
+  try{played=played||localStorage.getItem(PLAY_KEY)==='1'}catch{}
+  if(played){q('#main-menu').close();return}
+  played=true;try{localStorage.setItem(PLAY_KEY,'1')}catch{}
+  open(true);
+ }
+ function finish(){cancelAdvance();detachMenus();onboarding=false;q('#tutorial-dialog').close();q('#main-menu').close();q('#main-menu-button').focus();scheduleArrow()}
+ function arrowTarget(){
+  if(!q('#tutorial-dialog').open)return null;
+  if(!q('#tutorial-home').hidden)return {element:q('#tutorial-resume'),key:'resume'};
+  if(!current||!exercise||done)return null;
+  if(selection!==current.ref){const group=groupFor(current.ref);return tab===group?{element:q('#tools [data-reference="'+current.ref+'"]'),key:'tool:'+current.ref}:{element:q('#tutorial-toolbox [data-tab="'+group+'"]'),key:'menu:'+group}}
+  if(['proof','customProof'].includes(current.kind))return {element:q('#tutorial-proof-line'),key:'proof'};
+  if(current.kind==='classify')return {element:[...q('#tutorial-response').children].find(e=>e.dataset.answer===current.answer),key:'answer'};
+  let key=current.kind==='construct'?current.targets?.[answers.length]:current.targets?.find(t=>!answers.includes(t));
+  if(key==='anyEdge')key='edge:'+exercise.value.edges[0];
+  if(key==='eitherEndpoint')key='point:A';
+  if(key==='half:upperOrLower')key='half:upper';
+  return {element:[...q('#tutorial-canvas').querySelectorAll('[data-target]')].find(e=>e.dataset.target===key),key};
+ }
+ function updateArrow(){
+  arrowFrame=null;const arrow=q('#tutorial-arrow'),target=arrowTarget(),element=target?.element;
+  if(!element||!element.isConnected){arrow.style.display='none';lastArrowTarget=null;return}
+  if(element!==lastArrowTarget){lastArrowTarget=element;element.scrollIntoView({block:'nearest',inline:'nearest'})}
+  const r=element.getBoundingClientRect(),w=innerWidth,h=innerHeight;
+  if(!r.width||!r.height||r.bottom<0||r.top>h){arrow.style.display='none';return}
+  const diagram=element.namespaceURI==='http://www.w3.org/2000/svg',x=Math.max(18,Math.min(w-18,r.left+r.width/2)),y=diagram?r.top+r.height/2:r.top-4;
+  const above=y>=68,tipY=above?y:diagram?y:r.bottom+4,tailY=tipY+(above?-54:54),headY=tipY+(above?-13:13);
+  arrow.setAttribute('viewBox','0 0 '+w+' '+h);arrow.dataset.guideTarget=target.key;arrow.style.display='block';
+  const shaft='M '+x+' '+tailY+' L '+x+' '+tipY;
+  arrow.querySelector('.tutorial-arrow-shadow').setAttribute('d',shaft);
+  arrow.querySelector('.tutorial-arrow-shaft').setAttribute('d',shaft);
+  arrow.querySelector('.tutorial-arrow-head').setAttribute('d','M '+x+' '+tipY+' L '+(x-9)+' '+headY+' L '+(x+9)+' '+headY+' Z');
+ }
+ function scheduleArrow(){if(!arrowFrame)arrowFrame=requestAnimationFrame(updateArrow)}
+ new MutationObserver(changes=>{if(changes.some(c=>!q('#tutorial-arrow').contains(c.target)))scheduleArrow()}).observe(q('#tutorial-dialog'),{subtree:true,childList:true,attributes:true,attributeFilter:['hidden','aria-expanded']});
+ q('#tutorial-dialog').addEventListener('scroll',scheduleArrow,true);
+ window.addEventListener('resize',scheduleArrow);
+ window.visualViewport?.addEventListener('resize',scheduleArrow);
+ window.visualViewport?.addEventListener('scroll',scheduleArrow);
  try{const stored=JSON.parse(localStorage.getItem(KEY));if(stored&&Array.isArray(stored.completed))progress={completed:stored.completed.filter(id=>TUTORIAL_LESSONS.some(l=>l.id===id)),last:stored.last}}catch{}
  if(!TUTORIAL_LESSONS.some(l=>l.id===progress.last))progress.last=TUTORIAL_LESSONS.find(l=>!progress.completed.includes(l.id))?.id||TUTORIAL_LESSONS[0].id;
  const reference=id=>Object.values(REFERENCES).flat().find(r=>r[1]===id);
@@ -31,7 +73,7 @@ const Tutorial=(()=>{
   if(['proof','customProof'].includes(current.kind))return 'Click the unfinished proof line.';
   return current.prompt.replace(/^The [^.]*tool is selected\.\s*/i,'');
  }
- function next(){cancelAdvance();const position=TUTORIAL_LESSONS.indexOf(current)+1;if(position<TUTORIAL_LESSONS.length)start(TUTORIAL_LESSONS[position].id);else home()}
+ function next(){cancelAdvance();const position=TUTORIAL_LESSONS.indexOf(current)+1;if(position<TUTORIAL_LESSONS.length)start(TUTORIAL_LESSONS[position].id);else if(onboarding)finish();else home()}
  function ready(){
   if(selection===current.ref)return true;
   attempt(false,'Open '+({definitions:'Definitions',postulates:'Postulates',notions:'Common notions'}[groupFor(current.ref)])+' below and select '+current.ref+' first.');return false;
@@ -224,14 +266,15 @@ const Tutorial=(()=>{
   clickable(svg,node('path',{d:`M ${v} L ${v[0]+r*Math.cos(left)} ${v[1]+r*Math.sin(left)} A ${r} ${r} 0 0 ${sweep>0?1:0} ${v[0]+r*Math.cos(left+sweep)} ${v[1]+r*Math.sin(left+sweep)} Z`,class:'tutorial-angle'}),'angle:'+name,'Angle '+name);
  }
  function home(){cancelAdvance();detachMenus();q('#tutorial-home').hidden=false;q('#tutorial-exercise').hidden=true;catalog();q('#tutorial-resume').focus()}
- function open(){q('#tutorial-search').value='';home();q('#tutorial-dialog').showModal();q('#tutorial-resume').focus()}
+ function open(intro=false){onboarding=intro;q('#tutorial-search').value='';home();q('#tutorial-dialog').showModal();if(intro)start(TUTORIAL_LESSONS[0].id);else q('#tutorial-resume').focus();scheduleArrow()}
  function close(){cancelAdvance();detachMenus();q('#tutorial-dialog').close();q('#tutorial-menu').focus()}
- q('#tutorial-dialog').addEventListener('close',()=>{cancelAdvance();detachMenus()});
- q('#tutorial-dialog').addEventListener('cancel',()=>{cancelAdvance();detachMenus()});
+ q('#tutorial-dialog').addEventListener('close',()=>{cancelAdvance();detachMenus();scheduleArrow()});
+ q('#tutorial-dialog').addEventListener('cancel',()=>{cancelAdvance();detachMenus();scheduleArrow()});
  q('#tutorial-close').onclick=close;q('#tutorial-catalog').onclick=home;q('#tutorial-search').oninput=catalog;
+ q('#tutorial-skip').onclick=finish;
  q('#tutorial-retry').onclick=()=>start(current.id);
  q('#tutorial-next').onclick=next;
  q('#tutorial-resume').onclick=()=>start(progress.last||TUTORIAL_LESSONS[0].id);
  let resizeFrame;window.addEventListener('resize',()=>{cancelAnimationFrame(resizeFrame);resizeFrame=requestAnimationFrame(()=>{if(q('#tutorial-dialog').open&&exercise&&!q('#tutorial-exercise').hidden)renderDiagram()})});
- return {open,makeExercise,lessons:TUTORIAL_LESSONS,usingMenus:()=>menuState!==null,selected:()=>selection,selectReference:selectTool};
+ return {open,play,makeExercise,lessons:TUTORIAL_LESSONS,usingMenus:()=>menuState!==null,selected:()=>selection,selectReference:selectTool};
 })();

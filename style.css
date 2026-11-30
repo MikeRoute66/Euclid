@@ -401,3 +401,11 @@ h1{font-size:23px;line-height:1.1;margin:0 0 3px}
 #case-focus button[aria-pressed=true]{border-color:var(--green);color:var(--green)}
 .curved-angle-sector{fill-opacity:.1;stroke-width:1.5;stroke-opacity:.7;pointer-events:none}
 .named-arc-highlight{stroke-width:3.08;pointer-events:none}
+#tutorial-arrow{position:fixed;inset:0;width:100%;height:100%;z-index:20;pointer-events:none;display:none;overflow:visible;animation:tutorial-arrow-flash 1.2s ease-in-out infinite}
+.tutorial-arrow-shadow{fill:none;stroke:#000;stroke-width:9;stroke-linecap:round}
+.tutorial-arrow-shaft{fill:none;stroke:#c4ff98;stroke-width:4;stroke-linecap:round}
+.tutorial-arrow-head{fill:#c4ff98;stroke:#000;stroke-width:1.5}
+#tutorial-skip{min-height:44px;white-space:nowrap}
+@keyframes tutorial-arrow-flash{0%,100%{opacity:1}50%{opacity:.3}}
+@media(prefers-reduced-motion:reduce){#tutorial-arrow{animation:none}}
+@media(max-width:600px){.tutorial-top{flex-wrap:wrap}#tutorial-progress{flex:1}.tutorial-top h2{margin-right:auto}}

@@ -18,7 +18,7 @@ import uuid
 
 root = Path(__file__).resolve().parents[1]
 parser = argparse.ArgumentParser()
-parser.add_argument('--suite',choices=['entry','ranked','leaderboard','tutorial','semicircle','book3','book3manual','book3view','book3finalview','learningtools','autoconclusions'],default='entry')
+parser.add_argument('--suite',choices=['entry','ranked','leaderboard','tutorial','onboarding','semicircle','book3','book3manual','book3view','book3finalview','learningtools','autoconclusions'],default='entry')
 parser.add_argument('--lesson',type=int,choices=range(1,38),default=1)
 parser.add_argument('--from-lesson',type=int,default=1)
 parser.add_argument('--through-lesson',type=int,default=37)
@@ -49,6 +49,7 @@ with socket.socket() as reserve:
                               'user_pref("browser.shell.checkDefaultBrowser",false);')
 capture = '<script>window.PROOF_ENTRY_ERRORS=[];addEventListener("error",e=>PROOF_ENTRY_ERRORS.push(e.error?.stack||e.message));</script>'
 source = (root/'index.html').read_text(encoding='utf-8')
+if options.suite!='onboarding':capture+='<script>localStorage.setItem("euclid-play-started-v1","1");</script>'
 capture+='<script>window.BOOK3_TEST_RANGE='+json.dumps([options.from_lesson,options.through_lesson])+';</script>'
 if options.suite=='ranked':
     account=json.loads((artifacts/'ranked-test-session.json').read_text(encoding='utf-8'))
@@ -56,6 +57,8 @@ if options.suite=='ranked':
     tests='<script src="tests/ranked-browser-tests.js"></script>'
 elif options.suite=='leaderboard':
     tests='<script src="tests/leaderboard-browser-tests.js"></script>'
+elif options.suite=='onboarding':
+    tests='<script src="tests/onboarding-browser-tests.js"></script>'
 elif options.suite=='tutorial':
     tests='<script src="tests/tutorial-browser-tests.js"></script>'
 elif options.suite=='semicircle':
@@ -294,6 +297,19 @@ try:
         assert evaluate('document.querySelector("#tutorial-title").textContent.includes("Mark a point")&&document.querySelector("#tutorial-progress").textContent.startsWith(Tutorial.lessons.length+" / "+Tutorial.lessons.length)')
         evaluate('document.querySelector("#tutorial-close").click();sessionStorage.removeItem("tutorial-migration-check")')
         report=report.replace('ALL CHECKS PASSED','PASS Native Firefox taps open a bottom menu, scroll to/select a tool, justify a line, and exit to the main menu\nPASS Reload removes retired completion IDs and recovers from a retired resume target\nALL CHECKS PASSED')
+    if options.suite=='onboarding' and 'ALL CHECKS PASSED' in report and 'FAIL ' not in report:
+        first_report=report
+        evaluate("Tutorial.open();document.querySelector('[data-lesson=\"D1-0\"]').click()")
+        time.sleep(.15)
+        import base64
+        (artifacts/('onboarding-'+str(options.width)+'.png')).write_bytes(base64.b64decode(command('WebDriver:TakeScreenshot',{})['value']))
+        evaluate("sessionStorage.setItem('onboarding-reload-check','1')")
+        command('WebDriver:Refresh',{})
+        for _ in range(100):
+            report=evaluate('document.querySelector(\"#qa-result\")?.textContent||\"\"')
+            if report:break
+            time.sleep(.1)
+        report=first_report.replace('ALL CHECKS PASSED','')+report
     passed = 'ALL CHECKS PASSED' in report and 'FAIL ' not in report
     print(report or 'FAILED: no test result was rendered.')
     (artifacts/('firefox-'+options.suite+'.json')).write_text(json.dumps({

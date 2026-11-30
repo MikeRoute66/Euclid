@@ -41,7 +41,8 @@ function openMainMenu(){
  $('#main-menu').showModal();
 }
 $('#main-menu-button').onclick=openMainMenu;
-$('#resume-menu').onclick=$('#continue-menu').onclick=()=>$('#main-menu').close();
+$('#resume-menu').onclick=()=>$('#main-menu').close();
+$('#continue-menu').onclick=()=>Tutorial.play();
 $('#tutorial-menu').onclick=()=>Tutorial.open();
 $('#jump-search').oninput=()=>{const query=$('#jump-search').value.toLowerCase();for(const button of $('#jump-options').children)button.hidden=!button.textContent.toLowerCase().includes(query)};
 installSettings();
