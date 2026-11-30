@@ -1,5 +1,5 @@
 """Exercise the deployed backend with disposable accounts; never print credentials."""
-import json,re,secrets,time,urllib.request,urllib.error
+import json,re,secrets,time,urllib.request,urllib.error,os
 from pathlib import Path
 from concurrent.futures import ThreadPoolExecutor
 
@@ -10,7 +10,7 @@ key=re.search(r'"publishableKey": "([^"]+)"',config).group(1)
 version=re.search(r'courseVersion: "([^"]+)"',config).group(1)
 fixtures=json.loads((root/'.browser-check-release/ranked-fixtures.json').read_text(encoding='utf-8'))['fixtures']
 results=[]
-def call(body,token=None,path='/functions/v1/euclid-online',method='POST'):
+def call(body,token=None,path='/functions/v1/'+os.environ.get('EUCLID_ONLINE_FUNCTION','euclid-online'),method='POST'):
     headers={'apikey':key,'Content-Type':'application/json','Origin':'https://mikeroute66.github.io'}
     if token:headers['Authorization']='Bearer '+token
     request=urllib.request.Request(base+path,data=json.dumps(body).encode() if body is not None else None,headers=headers,method=method)
@@ -73,8 +73,16 @@ try:
     check(repeated['elapsedMs']==result['elapsedMs'],'Repeating a submission is idempotent')
     second=start('1.1',token);new=finish(second,fixtures['1.1'],token)
     check(new['bestMs']==min(result['elapsedMs'],new['elapsedMs']),'Only the player\'s fastest time is retained')
-    for stage in (['3.'+str(n) for n in range(1,16)] if '--book3-only' in __import__('sys').argv else ['1.4','1.27','1.45','2.1','2.9','2.10','2.14','3.1','3.2','3.3','3.4','3.5','3.6','3.7']):
-        finish(start(stage,token),fixtures[stage],token)
+    for stage in (['3.'+str(n) for n in range(int(os.environ.get('EUCLID_BOOK3_FROM','1')),int(os.environ.get('EUCLID_BOOK3_THROUGH','37'))+1)] if '--book3-only' in __import__('sys').argv else ['1.4','1.27','1.45','2.1','2.9','2.10','2.14','3.1','3.2','3.3','3.4','3.5','3.6','3.7']):
+        events=fixtures[stage]
+        if stage=='3.27' and os.environ.get('EUCLID_BOOK3_ALIAS')=='1':
+            events=[];statement=None
+            for event in fixtures[stage]:
+                if event['kind']=='statement':statement=event['statement']
+                if event['kind']=='justify' and statement=='angle BGC = angle EHF':
+                    events.append({'kind':'select','reference':'E3.26'});event={**event,'reference':'E3.26'}
+                events.append(event)
+        finish(start(stage,token),events,token)
     status,board=call({'action':'board','proposition':'1.1'})
     rows=[row for row in board['rows'] if row['username']==a['username']]
     check(status==200 and len(rows)==1 and rows[0]['elapsedMs']==new['bestMs'],'The shared leaderboard exposes one best time per player')

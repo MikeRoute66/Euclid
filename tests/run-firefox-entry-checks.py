@@ -18,8 +18,10 @@ import uuid
 
 root = Path(__file__).resolve().parents[1]
 parser = argparse.ArgumentParser()
-parser.add_argument('--suite',choices=['entry','ranked','leaderboard','tutorial','semicircle','book3','book3manual','book3view','learningtools','autoconclusions'],default='entry')
-parser.add_argument('--lesson',type=int,choices=range(1,16),default=1)
+parser.add_argument('--suite',choices=['entry','ranked','leaderboard','tutorial','semicircle','book3','book3manual','book3view','book3finalview','learningtools','autoconclusions'],default='entry')
+parser.add_argument('--lesson',type=int,choices=range(1,38),default=1)
+parser.add_argument('--from-lesson',type=int,default=1)
+parser.add_argument('--through-lesson',type=int,default=37)
 parser.add_argument('--width',type=int,default=900)
 parser.add_argument('--height',type=int,default=600)
 options = parser.parse_args()
@@ -47,6 +49,7 @@ with socket.socket() as reserve:
                               'user_pref("browser.shell.checkDefaultBrowser",false);')
 capture = '<script>window.PROOF_ENTRY_ERRORS=[];addEventListener("error",e=>PROOF_ENTRY_ERRORS.push(e.error?.stack||e.message));</script>'
 source = (root/'index.html').read_text(encoding='utf-8')
+capture+='<script>window.BOOK3_TEST_RANGE='+json.dumps([options.from_lesson,options.through_lesson])+';</script>'
 if options.suite=='ranked':
     account=json.loads((artifacts/'ranked-test-session.json').read_text(encoding='utf-8'))
     capture+='<script>window.RANK_TEST_ACCOUNT='+json.dumps({'username':account['username'],'password':account['password']})+';</script>'
@@ -64,6 +67,8 @@ elif options.suite=='book3manual':
     tests='<script src="tests/book3-manual-tests.js"></script>'
 elif options.suite=='book3view':
     tests='<script>addEventListener("load",()=>{document.querySelector("#continue-menu").click();const node=document.createElement("pre");node.hidden=true;node.id="qa-result";node.textContent="ALL CHECKS PASSED";document.body.append(node)});</script>'
+elif options.suite=='book3finalview':
+    tests='<script src="tests/book3-final-visual-tests.js"></script>'
 elif options.suite=='autoconclusions':
     tests='<script src="tests/automatic-statements-tests.js"></script>'
 elif options.suite=='learningtools':
@@ -135,7 +140,7 @@ try:
             time.sleep(.2)
     if not connection:
         raise RuntimeError('Firefox automation did not start.')
-    connection.settimeout(60)
+    connection.settimeout(120)
     receive()  # Protocol greeting.
     session = command('WebDriver:NewSession', {'capabilities': {}})
     command('WebDriver:SetWindowRect', {'width': options.width, 'height': options.height})
@@ -163,7 +168,7 @@ try:
             click_element('[data-tab="'+group+'"]')
             click_element('#tools [data-reference="'+task['ref']+'"]')
             if task['ref']=='D1' and not task['inputs'] and options.suite=='book3manual':
-                expression="(()=>{const task="+json.dumps(task)+",d=EuclidLogic.diagram(state);let candidates=bookOneIntersections().filter(p=>task.supports.every(s=>p.supports?.includes(s)));if(task.beyond){const a=state.points[task.beyond[0]],b=state.points[task.beyond[1]],v=[b[0]-a[0],b[1]-a[1]];candidates=candidates.filter(p=>(p[0]-a[0])*v[0]+(p[1]-a[1])*v[1]>v[0]*v[0]+v[1]*v[1])}const hit=candidates.sort((a,b)=>a[1]-b[1])[0];if(!hit)throw Error('No requested circle crossing');const m=$('#canvas').getScreenCTM();return [m.a*hit[0]+m.c*hit[1]+m.e,m.b*hit[0]+m.d*hit[1]+m.f]})()"
+                expression="(()=>{const task="+json.dumps(task)+",d=EuclidLogic.diagram(state);let candidates=bookOneIntersections().filter(p=>task.supports.every(s=>p.supports?.includes(s)));if(task.beyond){const a=state.points[task.beyond[0]],b=state.points[task.beyond[1]],v=[b[0]-a[0],b[1]-a[1]];candidates=candidates.filter(p=>(p[0]-a[0])*v[0]+(p[1]-a[1])*v[1]>v[0]*v[0]+v[1]*v[1])}if(task.direction){const a=state.points[task.direction[0]],b=state.points[task.direction[1]];candidates=candidates.filter(p=>(p[0]-a[0])*(b[0]-a[0])+(p[1]-a[1])*(b[1]-a[1])>1e-7)}const hit=candidates.sort((a,b)=>a[1]-b[1])[0];if(!hit)throw Error('No requested circle crossing');const m=$('#canvas').getScreenCTM();return [m.a*hit[0]+m.c*hit[1]+m.e,m.b*hit[0]+m.d*hit[1]+m.f]})()"
                 click_position(evaluate(expression))
             elif task['ref']=='D1' and not task['inputs']:
                 point=evaluate("(()=>{const d=EuclidLogic.diagram(state),hit=bookOneIntersections().find(p=>p.supports?.includes('arc:a1')&&p.supports.includes('HI')&&p[1]<state.points.I[1]);if(!hit)throw Error('No upper arc crossing');const m=$('#canvas').getScreenCTM();return [m.a*hit[0]+m.c*hit[1]+m.e,m.b*hit[0]+m.d*hit[1]+m.f]})()")
@@ -178,11 +183,14 @@ try:
         if options.suite=='semicircle':evaluate("SEMICIRCLE_QA.check(EuclidCurves.valid(state)&&state.arcs.length===1&&state.arcs[0].points.includes('N'),'The manually drawn semicircle records the intersection N')")
         evaluate("SEMICIRCLE_QA.check(constructionProgress(state,LESSONS[index]).complete,'The entire construction is achievable through manual pointer input');state.lines=[...(LESSONS[index].givens||[]).map(s=>({s,j:'Given'})),...LESSONS[index].proofGuide.map(s=>({s:s.s,j:s.j}))];render();SEMICIRCLE_QA.check(state.completed&&state.lines.every(l=>l.valid),'The manual construction supports the complete source proof');SEMICIRCLE_QA.check(PROOF_ENTRY_ERRORS.length===0,'No uncaught errors in manual construction');SEMICIRCLE_QA.finish()")
     report = ''
-    for attempt in range(3600 if options.suite in ['book3','autoconclusions'] else 900 if options.suite in ['ranked','tutorial'] else 100):
+    for attempt in range(10800 if options.suite in ['book3','autoconclusions'] else 900 if options.suite in ['ranked','tutorial'] else 100):
         result = command('WebDriver:ExecuteScript', {
-            'script': 'return document.querySelector("#qa-result")?.textContent||""',
+            'script': 'return JSON.stringify({report:document.querySelector("#qa-result")?.textContent||"",progress:window.BOOK3_TEST_PROGRESS||""})',
             'args': [], 'sandbox': None, 'newSandbox': False})
         report = result.get('value', '')
+        data=json.loads(report);report=data['report']
+        if data['progress']!=locals().get('previous_progress'):
+            print('Progress '+data['progress'],flush=True);previous_progress=data['progress']
         if report:
             break
         time.sleep(.2)

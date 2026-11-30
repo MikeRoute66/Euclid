@@ -15,7 +15,7 @@ const BookThreeMoreLogic=(()=>{
   if((m=s.match(/^([A-Z]{2}) IS THE GREATEST CHORD OF CIRCLE (C\d+)$/)))return {kind:'greatestChord',line:m[1],circle:m[2]};
   return null;
  }
- const centers=(c,id)=>[...BookThreeCircles.centerRecords(c.state).filter(r=>r.circle===id&&EuclidBooks.earlier('E3.1',c.lesson)).map(r=>r.output),...c.facts.filter(f=>f.kind==='circleCenter'&&f.circle===id).map(f=>f.point),...(c.state.scopedCenters||[]).filter(r=>r.circle===id).map(r=>r.point)];
+ const centers=(c,id)=>[...(typeof BookThreeFinalGeometry!=='undefined'?BookThreeFinalGeometry.knownCenters(c.state,c.lesson,id):[]),...(BookThreeCircles.circle(c.state,id)?.constructedCenter?[BookThreeCircles.circle(c.state,id).constructedCenter]:[]),...BookThreeCircles.centerRecords(c.state).filter(r=>r.circle===id&&EuclidBooks.earlier('E3.1',c.lesson)).map(r=>r.output),...c.facts.filter(f=>f.kind==='circleCenter'&&f.circle===id).map(f=>f.point),...(c.state.scopedCenters||[]).filter(r=>r.circle===id).map(r=>r.point)];
  const sameCircles=(a,b)=>JSON.stringify([...a].sort())===JSON.stringify([...b].sort());
  function assume(t,value,c,givens){
   value.scopedCirclePoints??=[];
@@ -55,7 +55,7 @@ const BookThreeMoreLogic=(()=>{
   }
   if(earlier&&ref==='E3.14'&&t.kind==='chordDistance'&&c.equal(t.a,t.b)&&centers(c,t.circle).some(center=>feet(t.circle,t.a,center).length&&feet(t.circle,t.b,center).length))return ok('Equal chords are equally distant from the established center.',['E3.14']);
   if(earlier&&ref==='E3.15'&&t.kind==='greatestChord'&&BookThreeCircles.circle(c.state,t.circle)?.diameters?.some(line=>sort(line)===sort(t.line)))return ok('The diameter is the greatest chord.',['E3.15']);
-  if(earlier&&ref==='E3.15'&&t.kind==='gt'&&t.left.length===1&&t.right.length===1&&t.left[0].kind==='length'&&t.right[0].kind==='length'){
+  if(earlier&&ref==='E3.15'&&t.kind==='gt'&&t.left.length===1&&t.right.length===1&&t.left[0].coefficient===t.right[0].coefficient&&t.left[0].kind==='length'&&t.right[0].kind==='length'){
    if(c.facts.some(f=>f.kind==='chordNear'&&sort(f.a)===sort(t.left[0].term)&&sort(f.b)===sort(t.right[0].term)))return ok('The chord nearer the center is greater.',['E3.15']);
   }
   if(earlier&&ref==='E3.8'&&t.kind==='circlePair'&&has(t.point+' is outside circle '+t.circle)&&t.a!==t.b&&member(t.circle,t.a)&&member(t.circle,t.b)&&c.equal(t.point+t.a,t.segment)&&c.equal(t.point+t.b,t.segment)&&centers(c,t.circle).some(center=>c.d.turn(center,t.point,t.a)*c.d.turn(center,t.point,t.b)<0))return ok('The two established equal distances on opposite sides are the only such distances.',['E3.8']);
@@ -101,11 +101,11 @@ const BookThreeMoreLogic=(()=>{
    const contact=c.state.scopedContact;
    if(contact?.kind==='contactPair'&&contact.place==='external'&&contact.circles.includes(t.circle)&&sort(contact.points)===sort(t.chord)&&contact.circles.some(id=>id!==t.circle&&has(t.chord+' lies inside circle '+id)))return ok('For external touching, the first circle interior is outside the second.');
   }
-  if((ref==='D3.4'&&t.kind==='chordDistance')||(ref==='E3.14'&&EuclidBooks.earlier(ref,c.lesson)&&t.kind==='eq'&&t.left.length===1&&t.right.length===1&&t.left[0].kind==='length')){
+  if((ref==='D3.4'&&t.kind==='chordDistance')||(ref==='E3.14'&&EuclidBooks.earlier(ref,c.lesson)&&t.kind==='eq'&&t.left.length===1&&t.right.length===1&&t.left[0].coefficient===t.right[0].coefficient&&t.left[0].kind==='length')){
    const [a,b]=t.kind==='chordDistance'?[t.a,t.b]:[t.left[0].term,t.right[0].term];
    for(const circle of BookThreeCircles.objects(c.state))if(!t.circle||circle.id===t.circle)for(const center of centers(c,circle.id))if(feet(circle.id,a,center).some(f=>feet(circle.id,b,center).some(g=>c.equal(center+f,center+g))))return ok('Equal perpendicular distances determine equal chord distances.'+(ref==='E3.14'?' Equal-distance chords are equal.':''),ref==='E3.14'?['E3.14']:[]);
   }
-  if(ref==='D3.5'&&t.kind==='gt'&&t.left.length===1&&t.right.length===1){
+  if(ref==='D3.5'&&t.kind==='gt'&&t.left.length===1&&t.right.length===1&&t.left[0].coefficient===1&&t.right[0].coefficient===1){
    for(const f of c.facts.filter(f=>f.kind==='chordNear'))for(const center of centers(c,f.circle))if(feet(f.circle,f.a,center).some(a=>feet(f.circle,f.b,center).some(b=>c.key(t)===c.key(BookOneLogic.parse(center+b+' > '+center+a)))))return ok('The more remote chord has the longer center perpendicular.');
   }
   if(ref==='Logic'&&t.kind==='greatestChord'){

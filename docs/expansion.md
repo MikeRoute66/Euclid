@@ -6,10 +6,10 @@ Book III. Unfinished lessons must not appear as public stages.
 
 ## Current state
 
-- The working tree installs 48 Book I, 14 Book II, and 15 Book III lessons (77 stages).
+- The working tree installs 48 Book I, 14 Book II, and 37 Book III lessons (99 stages).
   Book II passed all 224 practice-mode cases against one unchanged source
   fingerprint, plus Book I, visual, save, and compact viewport checks. Results
-  are recorded in `book2-validation.json`. Book III now installs its first fifteen reviewed propositions (77 stages total), with 240 practice/learning cases. See `book3-source-audit.md`.
+  are recorded in `book2-validation.json`. Book III now installs all 37 reviewed propositions (99 stages total), with 592 practice/learning cases. See `book3-source-audit.md`.
 - Book-qualified presentation: E1.1, E2.1, E3.1. Definitions have qualified public
   identities, with legacy Book I references adapted to its existing calculus.
 - Version 2 exports and autosaves use stable `book.proposition` progress keys,
@@ -45,26 +45,26 @@ the source. They do not replace its area arguments with algebraic expansions.
 Point names differ where auxiliary ray points consume automatic labels. In
 E2.1 the source's isolated length A is represented by the segment AX.
 
-## Next implementation work
+## Completed implementation
 
 1. Book II is complete: all fourteen lessons, E2.11/E2.14 reusable tools, and
    selected semicircles passed the release audit. Preserve this regression
    baseline while adding Book III. E2.13 keeps its original acute-triangle scope.
 2. Book I compatibility and save migration passed. Keep existing save points
    and lesson progress readable throughout future book releases.
-3. Add Book III circle identities, unknown centers, arc identities, cyclic order,
+3. Added Book III circle identities, unknown centers, arc identities, cyclic order,
    tangency and contact, circular segments/sectors, and curvilinear angles.
    Keep drawing parameters separate from mathematical knowledge of a center.
-4. Implement and source-audit all 37 Book III lessons and their earlier-theorem
+4. Implemented and source-audited all 37 Book III lessons and their earlier-theorem
    construction tools. E3.16/E3.31 curved-angle claims must not become ordinary
    numerical angle claims. Hypothetical geometry stays scoped to contradictions.
-5. Complete both books' neutral format help, grammar documentation, geometry
+5. Completed both books' neutral format help, grammar documentation, geometry
    highlighting, compact reference grouping, and final release documentation.
 
 ## Book III implementation order
 
 Implement the following groups in proposition order. They are development
-milestones; publish only reviewed prefixes that pass all applicable release gates. E3.1-7 form the first release; E3.8-37 remain private.
+milestones; publish only reviewed prefixes that pass all applicable release gates. All seven groups below are now installed and reviewed.
 
 | Propositions | Main work |
 | --- | --- |

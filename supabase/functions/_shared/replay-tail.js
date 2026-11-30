@@ -97,4 +97,4 @@ function fixture(key){
  }
  return events;
 }
-return {validate,validatePart,replay,fixture,lessons:LESSONS,position:EuclidBooks.position,grade:EuclidLogic.grade,constructionProgress};
+return {parse:BookOneLogic.parse,validate,validatePart,replay,fixture,lessons:LESSONS,position:EuclidBooks.position,grade:EuclidLogic.grade,constructionProgress};

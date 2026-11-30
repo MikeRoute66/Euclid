@@ -1,6 +1,6 @@
-# Book III: propositions 1-15
+# Book III: propositions 1-37
 
-This release installs a reviewed prefix of fifteen propositions. E3.16-37 are not exposed. It adds 11 readable Book III definitions, named given circles, the reusable E3.1 center tool, conditional proof clauses, and 77 total playable stages. Existing records and reference identities stay compatible.
+All 37 propositions are installed, for 99 playable stages across Books I-III. The course includes all Book III definitions, named circles, reusable circle constructions, and private hypothetical proof cases. Existing progress and reference identities remain compatible.
 
 ## Comparison with Euclid
 
@@ -26,12 +26,12 @@ Circle membership requires an authored given or a selected `given:C1` intersecti
 
 ## Verification
 
-- `deno run tests/book3-rule-tests.js`: all fifteen proofs, moved drawing coordinates, unknown-center negatives, wrong references, missing contradictions/center records/membership, conditional leakage, E3.3's independent converse, and E3.7's universal-bound and uniqueness prerequisites.
-- `python tests/run-firefox-entry-checks.py --suite book3 --width 390 --height 844`: all 240 practice/learning combinations through the real form, proof-line handlers, and Learning-mode actions; source proof validation, saved-state round trips, and geometry independence. Repeat at 900 by 800 for desktop.
+- `deno run tests/book3-rule-tests.js`: all 37 proofs, moved drawing coordinates, unknown-center negatives, wrong references, missing contradictions/center records/membership, conditional leakage, E3.3's independent converse, and E3.7's universal-bound and uniqueness prerequisites.
+- `python tests/run-firefox-entry-checks.py --suite book3 --width 390 --height 844`: all 592 practice/learning combinations through the real form, proof-line handlers, and Learning-mode actions; source proof validation, saved-state round trips, and geometry independence. Repeat at 900 by 800 for desktop.
 - `python tests/run-firefox-entry-checks.py --suite book3manual --lesson 1 --width 900 --height 800`: native pointer/menu construction of the unknown center, including both circle intersections.
 - The same native driver with `--lesson 7 --width 390 --height 844` checks the copied angle on the opposite side, its nearby circle crossing, all construction records, and the full proof against that manual geometry.
 - Native pointer checks also cover the E3.10 bisector intersection, E3.11 internal-contact diagram, both E3.13 cases, and both E3.15 auxiliary chord crossings.
-- The ranked replay suite now covers all 77 source routes and their batched validation. Existing Book I, entry, tutorial, and Book II checks remain release regressions.
+- The ranked replay suite now covers all 99 source routes and their batched validation. Existing Book I, entry, tutorial, and Book II checks remain release regressions.
 
 All browser artifacts and detailed logs are kept in the ignored `.browser-check-release` directory. Book III expands the rule/course fingerprint; deploy the matching server verifier before publishing the updated client.
 
@@ -57,3 +57,38 @@ In E3.11-E3.13, dashed points are supplied hypothetical witnesses. Their circle 
 The extended calculus adds the perpendicular-bisector corollary, uniqueness of intersecting center lines, explicit contact cases, nonnegative square-root inference, and chord-distance definitions. These rules use records and accepted premises, never lesson goals or proof recipes. Universal bounds remain Euclidean domain lemmas with explicit dependencies and inspectable outlines.
 
 Reviewed November 28 and published November 30, the expanded verifier is `39d381862e34a1b8177b`. The compatibility migration retains verified best times from `425a0109a59cda8e4cdd`, including E3.1-E3.7. New attempts accept all 77 stages. Special-format intermediate and concluding statements use automatic wording and normal justification settings.
+
+## Completion: propositions 16-37
+
+The following comparison uses the proposition text and its cited references, rather than the modern Guide commentary. Auxiliary point letters sometimes differ because construction operations allocate labels in order.
+
+| Proposition | Source argument retained |
+| --- | --- |
+| [E3.16](https://mathcs.clarku.edu/~djoyce/elements/bookIII/propIII16.html) | A second crossing contradicts the right-angle/exterior-angle bounds. A proposed ray between the circle and perpendicular gives the same contradiction after dropping a perpendicular. Retain the outside-line result, both curvilinear angle bounds, and tangent corollary. |
+| [E3.17](https://mathcs.clarku.edu/~djoyce/elements/bookIII/propIII17.html) | Construct the concentric auxiliary circle, draw a perpendicular at the smaller circle, and transfer its triangle by SAS. Include a separate on-circle construction. |
+| [E3.18](https://mathcs.clarku.edu/~djoyce/elements/bookIII/propIII18.html) | Assume the center-to-contact line is not normal. Its perpendicular foot gives a shorter side, while radius equality and whole/part order give the opposite bound. |
+| [E3.19](https://mathcs.clarku.edu/~djoyce/elements/bookIII/propIII19.html) | A proposed center off the contact normal produces a second right angle. Equal right angles cannot be unequal nested angles. |
+| [E3.20](https://mathcs.clarku.edu/~djoyce/elements/bookIII/propIII20.html) | Extend radii and use isosceles base angles and exterior angles. Require both the addition and subtraction configurations. |
+| [E3.21](https://mathcs.clarku.edu/~djoyce/elements/bookIII/propIII21.html) | Both inscribed angles are halves of the same central angle. The vertices must lie in the same segment. |
+| [E3.22](https://mathcs.clarku.edu/~djoyce/elements/bookIII/propIII22.html) | Use equal angles in the same segment and the triangle angle sum to obtain both opposite-angle sums. |
+| [E3.23](https://mathcs.clarku.edu/~djoyce/elements/bookIII/propIII23.html) | Under unequal nested similar segments, similarity equates an exterior angle to its opposite interior angle, contradicting E1.16. |
+| [E3.24](https://mathcs.clarku.edu/~djoyce/elements/bookIII/propIII24.html) | Align the equal bases. E3.23 excludes unequal nesting and E3.10 excludes crossing through a third common circle point. Coincident segments are equal. |
+| [E3.25](https://mathcs.clarku.edu/~djoyce/elements/bookIII/propIII25.html) | Bisect the base and copy the required angle to find an equidistant point. E3.9 supplies the center. Retain minor-segment, semicircle, and major-segment constructions. |
+| [E3.26](https://mathcs.clarku.edu/~djoyce/elements/bookIII/propIII26.html) | Treat equal central angles and equal inscribed angles independently. SAS gives equal chords; similar segments on equal bases are equal. Subtract equal segments to obtain the complementary arcs. |
+| [E3.27](https://mathcs.clarku.edu/~djoyce/elements/bookIII/propIII27.html) | Assume unequal central angles and copy the smaller inside the larger. E3.26 then equates a proper arc part to its whole. Exchange roles to exclude the other strict order. E3.20 supplies the inscribed result. |
+| [E3.28](https://mathcs.clarku.edu/~djoyce/elements/bookIII/propIII28.html) | SSS equates central angles; E3.26 gives equal minor arcs, then subtraction gives the major arcs. |
+| [E3.29](https://mathcs.clarku.edu/~djoyce/elements/bookIII/propIII29.html) | E3.27 equates central angles standing on the given equal arcs. SAS equates the chords. |
+| [E3.30](https://mathcs.clarku.edu/~djoyce/elements/bookIII/propIII30.html) | Bisect the chord, erect a perpendicular, and join the arc crossing. SAS and equal right angles give equal chords, hence equal arcs by E3.28. The crossing must belong to the selected arc. |
+| [E3.31](https://mathcs.clarku.edu/~djoyce/elements/bookIII/propIII31.html) | Isosceles base angles and the exterior-angle sum prove the semicircle angle right. Angle sums and opposite angles give the acute and obtuse cases. Keep both curvilinear segment-angle corollaries. |
+| [E3.32](https://mathcs.clarku.edu/~djoyce/elements/bookIII/propIII32.html) | Draw the contact diameter and triangle. E3.19 and E3.31 give right angles; triangle sums and subtraction give both alternate-segment equalities. |
+| [E3.33](https://mathcs.clarku.edu/~djoyce/elements/bookIII/propIII33.html) | Construct a segment on a given base admitting a given angle. Include the acute, right, and obtuse constructions; prove the contact normal, tangency, and alternate-segment angle in each applicable case. |
+| [E3.34](https://mathcs.clarku.edu/~djoyce/elements/bookIII/propIII34.html) | Construct a tangent, copy the given angle at contact into the circle, and draw the chord. E3.32 establishes the angle admitted by the cut segment. |
+| [E3.35](https://mathcs.clarku.edu/~djoyce/elements/bookIII/propIII35.html) | Retain the centered-diameter case and the general intersecting-chord case. E2.5 and right-triangle square identities yield equal products. |
+| [E3.36](https://mathcs.clarku.edu/~djoyce/elements/bookIII/propIII36.html) | Treat secants through and off the center separately. E2.6, equal radii, and E1.47 equate the secant product with the tangent square. Substitution into square sums is explicit before transitivity. |
+| [E3.37](https://mathcs.clarku.edu/~djoyce/elements/bookIII/propIII37.html) | Construct a known tangent. E3.36 and the given product equate tangent squares and lengths; SSS transfers the right angle to the proposed tangent. Include both secant configurations. |
+
+The new reusable operations are tangent construction (E3.17), completing a circle from a segment (E3.25), arc bisection (E3.30), constructing a segment admitting an angle (E3.33), and cutting such a segment from a circle (E3.34). Their contracts require recorded inputs, incidence, and center evidence where applicable. Removing their records removes the corresponding proof facts.
+
+Case diagrams in E3.25, E3.33, and E3.35-E3.37 have focus buttons; switching views preserves selected tool inputs. Hypothetical crossings and the copied ray order in E3.27 are private to their assumptions. E3.16/E3.31 curved angles have separate colored regions and syntax; they are never treated as measured straight-sided angles. Arc aliases preserve the selected minor/major part, and hovering arcs or circular segments uses the same 10% emphasis as other geometry.
+
+The complete-course verifier is `deef9301a05fd1239ca3`. Final regression checks cover all 99 source routes, all Book III practice settings, selected native-pointer constructions, conditional ray aliases, and manual use of the displayed Book III reference for checked compound arguments. The release compatibility migration retains the 18 existing verified best times from `39d381862e34a1b8177b`.

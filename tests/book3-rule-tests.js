@@ -1,12 +1,12 @@
 import {createVerifier} from '../supabase/functions/_shared/runtime.js';
 let failures=0;
 const check=(ok,text)=>{console.log((ok?'PASS ':'FAIL ')+text);if(!ok)failures++};
-for(let n=1;n<=15;n++){
+for(let n=1;n<=37;n++){
  const v=createVerifier(),key='3.'+n,{state,lesson}=v.replay(key,v.fixture(key));
  check(v.grade(state,lesson).complete,key+' reviewed route proves all goals');
  const moved=structuredClone(state);for(const p of Object.values(moved.points)){p[0]=p[0]*1.2+41;p[1]=p[1]*.8-30}
  check(v.grade(moved,lesson).complete,key+' hidden rendering measurements do not determine validity');
- const hidden=structuredClone(state);hidden.facts=hidden.facts.filter(s=>!s.startsWith('center:'));hidden.points.Z=[...lesson.givenCircles[0].plot.center];hidden.lines=[{s:'Z is the center of circle C1',j:'Logic'}];
+ const hidden=structuredClone(state);hidden.facts=hidden.facts.filter(s=>!s.startsWith('center:'));hidden.points.Z=[...(lesson.givenCircles?.[0]?.plot.center||[400,270])];hidden.lines=[{s:'Z is the center of circle C1',j:'Logic'}];
  check(!v.grade(hidden,lesson).complete&&!hidden.lines[0].valid,key+' placing a point at the drawing center is not evidence');
  const wrong=structuredClone(state);wrong.lines.at(-1).j='P1';check(!v.grade(wrong,lesson).complete,key+' joining a line cannot justify the conclusion');
  const missing=structuredClone(state),index=missing.lines.findIndex(l=>l.s.endsWith('then contradiction'));

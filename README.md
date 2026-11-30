@@ -1,6 +1,6 @@
 # Euclid workshop
 
-A buildless, browser-only workshop for 77 propositions of Euclid's Elements: Books I and II and the first fifteen of Book III. Open `index.html`, or serve the folder with `python -m http.server 8000` and visit http://localhost:8000.
+A buildless, browser-only workshop for all 99 propositions in Books I-III of Euclid's Elements. Open `index.html`, or serve the folder with `python -m http.server 8000` and visit http://localhost:8000.
 
 ## GitHub Pages
 
@@ -36,7 +36,9 @@ The main menu opens on startup and is available from Menu in the header. **Play*
 
 **Tutorial** opens 28 short construction and proof lessons using the same bottom menus as Play. Each lesson performs a useful action: draw or mark an object, superpose figures, or justify a formal statement. Vocabulary-only click and classification exercises are omitted; all definitions remain available for reference. Correct examples advance automatically after 500 ms. Tutorial completion is stored separately and never affects proposition progress or ranked times. See [the tutorial coverage notes](docs/tutorial.md).
 
-The book and proposition selectors and the searchable main-menu list cover E1.1-E1.48, E2.1-E2.14, and E3.1-E3.15. Earlier propositions are available as tools when studying a later proposition; current and later propositions cannot justify their own conclusions. Right-click a justified line to inspect its deduction or reference.
+The book and proposition selectors and the searchable main-menu list cover E1.1-E1.48, E2.1-E2.14, and E3.1-E3.37. Earlier propositions are available as tools when studying a later proposition; current and later propositions cannot justify their own conclusions. Right-click a justified line to inspect its deduction or reference.
+
+Book III includes reusable tangent, circle-completion, arc-bisection, and circular-segment tools. Multi-case constructions have buttons to focus each diagram, preserving any tool points already selected. Arcs accept three-letter names or explicit two-letter minor/major names, such as `arc ACB of circle C1` or `major arc AB of circle C1`. The exceptional curved-angle statements in E3.16 and E3.31 are supplied automatically and retain normal justification requirements.
 
 Book III displays an assumption once above each hypothetical proof block. Enter ordinary statements within it, such as `JA = JB`; the checker retains the assumption internally. Independent statements can be reordered or interleaved with a hypothetical argument; the teaching sequence does not supply mathematical dependencies. Editing a scoped line keeps its original assumption. Learning guidance, supplied proofs, and restored progress use the same compact display.
 
@@ -74,7 +76,7 @@ Practice clears are labeled separately from full proofs. Switching off supplied 
 
 ## Books II and III expansion
 
-Book I has 48 stages, Book II has 14, and Book III currently has its first seven. Choose a book in the header or use Stage select. References use E1.1 and E2.1 notation; the reference menus group definitions and earlier propositions by book. Book II adds the contained rectangle and gnomon definitions, length products, selected semicircles, and reusable constructions for E2.11 and E2.14. Its teaching routes follow Euclid's geometric area and right-triangle arguments. See [the Book II source audit](docs/book2-source-audit.md) for scope and explicit elaborations.
+Book I has 48 stages, Book II has 14, and Book III has all 37. Choose a book in the header or use Stage select. References use E1.1 and E2.1 notation; the reference menus group definitions and earlier propositions by book. Book II adds the contained rectangle and gnomon definitions, length products, selected semicircles, and reusable constructions for E2.11 and E2.14. Its teaching routes follow Euclid's geometric area and right-triangle arguments. See [the Book II source audit](docs/book2-source-audit.md) for scope and explicit elaborations.
 
 Products accept `AB*CD` or `rectangle contained by AB and CD`. A squared length uses `AB^2`; a polygon area uses `area ABCD`. These terms share area dimension and can be combined in equalities. Geometry and construction records establish their meaning; displayed measurements cannot prove them.
 
@@ -82,7 +84,7 @@ Automatic browser progress uses stable book-qualified identities and still reads
 
 Run `python tests/run-browser-checks.py --suite books --width 900 --height 600` for Book II migration, logical-rule, construction, and all 16 practice configurations. `--mask 0` through `--mask 7` select skip-toggle combinations; `--learning 0` or `--learning 1` selects Learning mode. `--report .browser-check-release/results.json` records case results and a source fingerprint. Run the default suite for Book I regressions and `--suite angles` for angle/color/highlight checks across both books.
 
-Book III remains planned and is not listed as a playable book. See [the expansion plan](docs/expansion.md).
+Books II and III are complete. See [the implementation notes](docs/expansion.md).
 
 Book II release validation: all 224 practice-mode cases passed, with Book I regressions, 7,328 angle/color/highlight checks, and compact viewport checks. See [the validation record](docs/book2-validation.json).
 
@@ -106,4 +108,6 @@ In Learning mode, click the next-step guidance (or focus it and press Enter or S
 
 Accounts and shared leaderboards are available from the main menu. Ranked mode is a toggle in Options; it requires a fresh attempt with all assistance off. Password login persists independently on each device. See [online play and deployment](docs/online-play.md) for the backend, validation, account-recovery limitations, and tests.
 
-Book III introduces named given circles with unknown centers, the reusable E3.1 center-finding tool, and scoped `If ... then ...` arguments. E3.3 includes both directions; E3.7 includes the longest/shortest comparisons and uniqueness of the equal-distance pair. See [the first-seven source audit](docs/book3-source-audit.md). Later Book III propositions remain unavailable.
+Book III introduces named given circles with unknown centers, the reusable E3.1 center-finding tool, and scoped `If ... then ...` arguments. E3.3 includes both directions; E3.7 includes the longest/shortest comparisons and uniqueness of the equal-distance pair. All 37 constructions, source proof routes, and guidance are installed. See [the Book III source audit](docs/book3-source-audit.md).
+
+Book III verification: `deno run tests/book3-rule-tests.js` and `deno run tests/book3-final-rule-tests.js` check proof rules, provenance, and negative cases. Run `python tests/run-firefox-entry-checks.py --suite book3` for all 592 practice/Learning combinations, or `--suite autoconclusions` for automatic wording. `--from-lesson` and `--through-lesson` limit either suite. `--suite book3finalview` checks case views, arcs, curved angles, and highlighting. See [the release validation record](docs/book3-validation.json).

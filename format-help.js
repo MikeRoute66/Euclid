@@ -1,12 +1,12 @@
 /* Capitalize only construction labels in geometric statement positions. */
 function capitalizeGeometryLabels(input,pointNames){
  const known=new Set(pointNames),parsed=!!EuclidLogic.parse(input);
- const words=new Set('if then circle circles center centre centers diameter chord outside cuts touches contradiction longest shortest only distance from not bisect each other lies this that these those it which what here there isosceles a an is are and the to on of at has two all for same than triangle triangles equilateral isosceles scalene congruent superposed superpose equal equals angle angles segment length line side parallel perpendicular parallelogram square collinear right area greater less inside point meets gnomon rectangle contained'.split(' '));
+ const words=new Set('arc arcs minor major tangent tangents semicircle horn curved acute obtuse coincident aligned unequal admits admitting bisects completed leaves crossing witness fits between straight every exceeds nest nesting after alignment perpendicular if then circle circles center centre centers diameter chord outside cuts touches contradiction longest shortest only distance from not bisect each other lies this that these those it which what here there isosceles a an is are and the to on of at has two all for same than triangle triangles equilateral isosceles scalene congruent superposed superpose equal equals angle angles segment length line side parallel perpendicular parallelogram square collinear right area greater less inside point meets gnomon rectangle contained'.split(' '));
  return input.replace(/[a-z]+/gi,(word,offset)=>{
   const lower=word.toLowerCase(),upper=word.toUpperCase(),before=input.slice(0,offset),after=input.slice(offset+word.length);
   if(![...upper].every(n=>known.has(n))||new Set(upper).size!==upper.length)return word;
   // The article in "is a square" or "a right angle" is not point A.
-  if(lower==='a'&&/^\s+(?:square|parallelogram|gnomon|right\s+angle)\b/i.test(after))return word;
+  if(lower==='a'&&/^\s+(?:(?:right|acute|obtuse|straight|curved|perpendicular)\s+)?(?:square|parallelogram|gnomon|angle|circle|semicircle|diameter|chord|center|centre|segment|tangent|triangle|line|point|crossing|gap\s+witness)\b/i.test(after))return word;
   const prefix=/\b(?:angle|area|triangle|triangles|segment|line|side|point|inside|meets|at|(?:congruent|parallel|perpendicular)\s+to|superposed\s+on)\s*$/i.test(before),arithmetic=/(?:[=<>+\-^(]\s*|^\s*)(?:\d+(?:\/\d+)?\s*\*?\s*)$|[=<>+\-^(]\s*$/.test(before)||/^\s*[=<>+\-^),]/.test(after);
   if(lower!=='a'&&words.has(lower)&&!prefix&&!(word.length<=3&&arithmetic))return word;
   const context=prefix||arithmetic||/^\s+(?:is|are|and)\b/i.test(after);

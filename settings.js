@@ -50,7 +50,8 @@ function constructionProgress(value,lesson){
   if(task.ref==='P2')return value.rays.includes(task.inputs.join(''))&&task.outputs.every(n=>value.points[n]&&EuclidLogic.diagram(value).between(...task.inputs,n));
   if(task.ref==='P3')return circle(...task.inputs);
   if(task.ref==='D18')return (value.arcs||[]).some(a=>{let c=EuclidCurves.circle(value,a.circleId);let side=EuclidConstruction.turn(value,task.inputs[1],task.inputs[2],task.inputs[3]);return c?.a===task.inputs[0]&&(a.start===task.inputs[1]&&a.end===task.inputs[2]&&a.side===side||a.start===task.inputs[2]&&a.end===task.inputs[1]&&a.side===-side)});
-  if(task.ref==='D1'){let name=task.outputs[0]||task.inputs[0],supports=task.supports||(lesson.id===12?['circle:CA','AB']:INTERSECTION_SUPPORTS[lesson.id]?.[name]),d=EuclidLogic.diagram(value);return !!supports&&supports.every(s=>matchesConstructionSupport(value,name,s))&&(!task.beyond||d.between(task.beyond[0],task.beyond[1],name))&&(!task.within||d.between(task.within[0],name,task.within[1]))}
+  if(task.ref==='D1'){let name=task.outputs[0]||task.inputs[0],supports=task.supports||(lesson.id===12?['circle:CA','AB']:INTERSECTION_SUPPORTS[lesson.id]?.[name]),d=EuclidLogic.diagram(value);return !!supports&&supports.every(s=>matchesConstructionSupport(value,name,s))&&(!task.beyond||d.between(task.beyond[0],task.beyond[1],name))&&(!task.within||d.between(task.within[0],name,task.within[1]))&&(!task.direction||d.sameRay(task.direction[0],task.direction[1],name))}
+  if(['E3.17','E3.25','E3.30','E3.33','E3.34'].includes(task.ref))return BookThreeFinalGeometry.records(value,lesson).some(r=>r.rule===task.ref&&r.inputs.join('')===task.inputs.join('')&&r.outputs.join('')===task.outputs.join(''));
   if(task.ref==='E3.1')return BookThreeCircles.centerRecords(value).some(r=>r.circle===task.circle&&r.output===task.outputs[0]);
   return value.facts.some(raw=>{if(!raw.startsWith('book:'))return false;try{let c=JSON.parse(raw.slice(5));return EuclidConstruction.certificate(c,value.points)&&[task,...(task.alternatives||[])].some(candidate=>c.rule===Number(candidate.ref.slice(1))&&sameConstructionInputs(c.operation,c.inputs,candidate.inputs)&&JSON.stringify(c.outputs)===JSON.stringify(candidate.outputs))&&(!task.beyond||EuclidLogic.diagram(value).between(task.beyond[0],task.beyond[1],c.outputs[0]))}catch{return false}});
  });
@@ -64,10 +65,11 @@ function suppliedConstruction(lessonIndex,nextOnly=false){
  try{
   buildingPractice=true;index=lessonIndex;state=nextOnly?structuredClone(previous.state):fresh();tool=null;picks=[];history=[];
   const use=(id,...names)=>action(()=>{tool=Object.values(REFERENCES).flat().find(r=>r[1]===id);picks=[];names.forEach(choosePoint)});
-  const intersection=(supports,beyond,within)=>action(()=>{
+  const intersection=(supports,beyond,within,direction)=>action(()=>{
    let candidates=bookOneIntersections().filter(q=>supports.every(s=>{if(s.startsWith('arc:'))return q.supports?.includes(s);if(s.startsWith('given:'))return q.supports?.includes(s);if(s.startsWith('circle:')){let [a,b]=s.slice(7);return Math.abs(distance(q,state.points[a])-distance(state.points[a],state.points[b]))<.001}let [a,b]=[state.points[s[0]],state.points[s[1]]];return Math.abs((b[0]-a[0])*(q[1]-a[1])-(b[1]-a[1])*(q[0]-a[0]))<.001}));
    if(beyond)candidates=candidates.filter(q=>{let a=state.points[beyond[0]],b=state.points[beyond[1]],v=[b[0]-a[0],b[1]-a[1]];return (q[0]-a[0])*v[0]+(q[1]-a[1])*v[1]>v[0]*v[0]+v[1]*v[1]});
    if(within)candidates=candidates.filter(q=>distance(q,state.points[within[0]])<distance(state.points[within[0]],state.points[within[1]])&&distance(q,state.points[within[1]])<distance(state.points[within[0]],state.points[within[1]]));
+   if(direction)candidates=candidates.filter(q=>{const a=state.points[direction[0]],b=state.points[direction[1]];return (q[0]-a[0])*(b[0]-a[0])+(q[1]-a[1])*(b[1]-a[1])>1e-7});
    let q=candidates.sort((a,b)=>a[1]-b[1])[0];if(!q)throw Error('The supplied construction could not locate an intersection.');bookOneMark(q,supports);
   });
   if(index===0){use('P3','A','B');use('P3','B','A');intersection(['circle:AB','circle:BA']);use('P1','A','C');use('P1','B','C')}
@@ -75,7 +77,7 @@ function suppliedConstruction(lessonIndex,nextOnly=false){
   else if(index===2){use('I2','A','C','D');use('P3','A','E');intersection(['AB','circle:AE'],null,'AB')}
   else if(index===3){action(()=>{tool=REFERENCES.notions.find(r=>r[1]==='CN4');superposeTriangles()})}
   else if(index===4){use('P2','A','B');use('P2','A','C');use('I3','A');use('P1','F','C');use('P1','G','B')}
-  else for(let task of LESSONS[index].construction||[]){if(task.ref==='D1'&&task.inputs.length)use('D1',...task.inputs);else if(task.ref==='D1')intersection(task.supports||INTERSECTION_SUPPORTS[LESSONS[index].id][task.outputs[0]],task.beyond,task.within);else use(task.ref,...task.inputs)}
+  else for(let task of LESSONS[index].construction||[]){if(task.ref==='D1'&&task.inputs.length)use('D1',...task.inputs);else if(task.ref==='D1')intersection(task.supports||INTERSECTION_SUPPORTS[LESSONS[index].id][task.outputs[0]],task.beyond,task.within,task.direction);else use(task.ref,...task.inputs)}
   if(!constructionProgress(state,LESSONS[index]).complete)throw Error('The supplied construction is incomplete.');
   return constructionGeometry(state);
  }catch(error){if(error===finishedStep)return constructionGeometry(state);throw error}

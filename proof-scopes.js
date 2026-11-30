@@ -6,8 +6,9 @@ const ProofScopes=(()=>{
  const display=(s,lesson)=>enabled(lesson)?split(s)?.body||s:s;
  // A diameter and its subsegment name the same supporting line mathematically,
  // but remain distinct steps when a block transfers a result to the diameter.
- function writtenKey(t){
-  if(t.kind==='conditional')return writtenKey(t.condition)+' then '+writtenKey(t.body);
+ function writtenKey(t,c){
+  if(t.kind==='conditional')return writtenKey(t.condition,c)+' then '+writtenKey(t.body,c);
+  if(c&&t.kind==='arcRelation')return BookThreeFinalLogic.contextKey(t,c);
   if(t.kind==='perpendicular'||t.kind==='parallel')return t.kind+':'+[t.a,t.b].map(s=>[...s].sort().join('')).sort().join('|');
   return BookThreeLogic.key(t);
  }
@@ -24,9 +25,10 @@ const ProofScopes=(()=>{
   if(!enabled(lesson))return null;
   // An edit belongs to its original block, including after that block closes.
   if(editing!==null)return split(value.lines[editing]?.s)?.condition||null;
+  const scopeBlocks=blocks(lesson),context=typeof BookThreeFinalLogic!=='undefined'&&scopeBlocks.some(b=>BookOneLogic.parse(b.end)?.body?.kind==='arcRelation')?(()=>{const state=structuredClone(value);return {...BookOneLogic.context(state,lesson),state,lesson}})():null;
   const written=new Set();
-  for(const line of value.lines){if(!line.valid)continue;const ast=BookOneLogic.parse(line.s);if(ast)written.add(writtenKey(ast))}
-  return blocks(lesson).find(block=>!written.has(writtenKey(BookOneLogic.parse(block.end))))?.condition||null;
+  for(const line of value.lines){if(!line.valid)continue;const ast=BookOneLogic.parse(line.s);if(ast)written.add(writtenKey(ast,context))}
+  return scopeBlocks.find(block=>!written.has(writtenKey(BookOneLogic.parse(block.end),context)))?.condition||null;
  }
  function input(s,value,lesson,editing){
   if(!s||split(s)||!enabled(lesson))return s;

@@ -396,3 +396,8 @@ h1{font-size:23px;line-height:1.1;margin:0 0 3px}
 .proofline.scope-start::before{content:attr(data-assumption);grid-column:1 / -1;color:var(--muted);font-size:11px;line-height:1.4;padding:3px 0 5px}
 .proofline.scoped-proof{border-left:2px solid var(--line);padding-left:7px}
 .proof-assumption{display:block;color:var(--muted);font-size:11px;margin-bottom:2px}
+#case-focus{position:absolute;left:8px;bottom:34px;display:flex;flex-wrap:wrap;gap:4px;max-width:calc(100% - 115px);z-index:3}
+#case-focus button{font-size:10px;padding:4px 6px;background:#080b09ed}
+#case-focus button[aria-pressed=true]{border-color:var(--green);color:var(--green)}
+.curved-angle-sector{fill-opacity:.1;stroke-width:1.5;stroke-opacity:.7;pointer-events:none}
+.named-arc-highlight{stroke-width:3.08;pointer-events:none}

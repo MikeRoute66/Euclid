@@ -1,4 +1,5 @@
 addEventListener('load',async()=>{
+ const selectedLessons=BOOK_THREE_LESSONS.filter(l=>!window.BOOK3_TEST_RANGE||l.proposition>=BOOK3_TEST_RANGE[0]&&l.proposition<=BOOK3_TEST_RANGE[1]);
  const results=[];let failures=0,cases=0;
  const check=(ok,text)=>{results.push((ok?'PASS ':'FAIL ')+text);if(!ok)failures++},settle=()=>new Promise(resolve=>setTimeout(resolve,0));
  const same=(a,b)=>{const c=BookOneLogic.context(structuredClone(state),LESSONS[index]);return c.key(BookOneLogic.parse(a))===c.key(BookOneLogic.parse(b))};
@@ -13,7 +14,8 @@ addEventListener('load',async()=>{
   check(intermediates>=4,'Special-format intermediate center statements are supplied, including earlier-proposition justifications');
   check(specialKinds.has('chordDistance')&&specialKinds.has('contactLine')&&specialKinds.has('circleBound')&&specialKinds.has('circleCenter'),'All special statement kinds currently used across the three books are covered');
   check(!AutomaticStatements.special({s:'If J is the center of circle C1 then JA = JB',j:'D15'}),'A standard equality remains manual inside a hypothetical argument');
-  for(const lesson of BOOK_THREE_LESSONS)for(let mask=0;mask<8;mask++)for(const learningMode of [false,true]){
+  for(const lesson of selectedLessons)for(let mask=0;mask<8;mask++)for(const learningMode of [false,true]){
+   window.BOOK3_TEST_PROGRESS=lesson.key+' mode '+mask+' learning '+learningMode;
    Object.assign(settings,DEFAULT_SETTINGS,{soundEffects:false,skipConstruction:!!(mask&1),skipProof:!!(mask&2),skipJustifications:!!(mask&4),learningMode});saved={};load(EuclidBooks.position(lesson.key));
    if(!settings.skipConstruction){Object.assign(state,suppliedConstruction(index));render()}
    await settle();
@@ -32,7 +34,7 @@ addEventListener('load',async()=>{
    }
    check(state.completed&&state.lines.every(line=>line.valid),lesson.key+' mode '+mask+' learning '+learningMode+' completes without typing special conclusions');cases++;
   }
-  check(cases===240,'All 240 practice/learning combinations exercised');
+  check(cases===selectedLessons.length*16,'All '+(selectedLessons.length*16)+' practice/learning combinations exercised');
   Object.assign(settings,DEFAULT_SETTINGS,{skipConstruction:true,soundEffects:false});saved={};load(EuclidBooks.position('3.1'));
   const lesson=LESSONS[index],closing=lesson.proofGuide.find(step=>step.s==='H is the center of circle C1');
   check([...lesson.givens,...lesson.proofGuide.map(step=>step.s)][14]===closing.s,'E3.1 source line 15 is the center statement');

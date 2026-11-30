@@ -3,7 +3,7 @@
 const EuclidConstruction=(()=>{
  const layouts={9:['ADB'],11:['ADCB'],13:['ACB'],15:['AEB','CED'],16:['BCD'],17:['BCD'],27:['AGB','CHD','EGHF'],28:['AGB','CHD','EGHF'],29:['AGB','CHD','EGHF'],32:['BCD'],35:['DCFE'],36:['ABEF','DCHG'],38:['BCEF'],40:['BCEF'],41:['DEC'],43:['AEC','FEH','GEK','AGB','BHC','CKD','DFA']};
  const sort=s=>[...s].sort().join('');
- const initialLines=lesson=>[...(layouts[lesson.id]||[]),...(lesson.incidence||[])];
+ const initialLines=lesson=>[...(layouts[lesson.id]||[]),...(lesson.incidence||[]),...(lesson.givens||[]).flatMap(s=>{const m=/^([A-Z]{2}) touches circle C\d+ at ([A-Z])$/i.exec(s);return m&&!m[1].includes(m[2])?[m[1]+m[2]]:[]})];
  function permutation(s){let n=0;for(let i=0;i<s.length;i++)for(let j=i+1;j<s.length;j++)if(s[i]>s[j])n++;return n%2?-1:1}
  function restoreGivens(state,lesson){
   for(let line of initialLines(lesson))if([...line].every(n=>state.points[n])&&!state.topology.lines.includes(line))state.topology.lines.push(line);
@@ -16,7 +16,7 @@ const EuclidConstruction=(()=>{
    if(entry){let lines=entry.supports.filter(s=>!s.startsWith('circle:'));state.topology.lines=state.topology.lines.filter(g=>g.at(-1)!==n||(layouts[lesson.id]||[]).includes(g)||lines.some(line=>[...line].every(v=>g.includes(v))))}
   }
  }
- function initialize(state,lesson){state.topology={version:1,lines:initialLines(lesson).filter(g=>[...g].every(n=>state.points[n])),turns:{},directions:{},circles:[],intersections:[]};for(let n of Object.keys(state.points))point(state,n);
+ function initialize(state,lesson){state.topology={conditionalOrders:(lesson.conditionalOrders||[]).map(r=>({...r,turns:{}})),version:1,lines:initialLines(lesson).filter(g=>[...g].every(n=>state.points[n])),turns:{},directions:{},circles:[],intersections:[]};for(let n of Object.keys(state.points))point(state,n);
   for(let raw of state.facts||[])if(/^extend:[A-Z]:[A-Z]:[A-Z]$/.test(raw)){let [,a,b,n]=raw.split(':');if([a,b,n].every(v=>state.points[v])&&state.rays.includes(a+b))support(state,a+b,n)}
   // Replay only relationships implied by recorded operations in older saves.
   for(let raw of state.facts||[])if(raw.startsWith('book:')){try{let r=JSON.parse(raw.slice(5));if(!certificate(r,state.points))continue;let [a,b,c]=r.inputs,[n,m]=r.outputs;
@@ -29,7 +29,7 @@ const EuclidConstruction=(()=>{
   }catch{}}
   if(lesson.id===5&&state.facts?.some(f=>f==='equalExtensions'||f==='cut:A:F:A:G')){if(state.points.F)support(state,'AB','F');if(state.points.G)support(state,'AC','G')}
   return state.topology}
- function point(state,n){let t=state.topology;if(!t)return;const p=state.points;for(let a of Object.keys(p))if(a!==n){let key=sort(a+n);if(!(key in t.directions)){let [u,v]=[p[key[0]],p[key[1]]],dx=v[0]-u[0],dy=v[1]-u[1];t.directions[key]=Math.abs(dx)>1e-7?Math.sign(dx):Math.sign(dy)}}for(let a of Object.keys(p))for(let b of Object.keys(p))if(new Set(a+b+n).size===3){let key=sort(a+b+n);if(key in t.turns)continue;let [u,v,w]=[...key].map(k=>p[k]),cross=(v[0]-u[0])*(w[1]-u[1])-(v[1]-u[1])*(w[0]-u[0]);if(Math.abs(cross)>1e-7)t.turns[key]=Math.sign(cross)}}
+ function point(state,n){let t=state.topology;if(!t)return;const p=state.points;for(let a of Object.keys(p))if(a!==n){let key=sort(a+n);if(!(key in t.directions)){let [u,v]=[p[key[0]],p[key[1]]],dx=v[0]-u[0],dy=v[1]-u[1];t.directions[key]=Math.abs(dx)>1e-7?Math.sign(dx):Math.sign(dy)}}for(let a of Object.keys(p))for(let b of Object.keys(p))if(new Set(a+b+n).size===3){let key=sort(a+b+n);if(key in t.turns)continue;let [u,v,w]=[...key].map(k=>p[k]),cross=(v[0]-u[0])*(w[1]-u[1])-(v[1]-u[1])*(w[0]-u[0]);if(Math.abs(cross)>1e-7)t.turns[key]=Math.sign(cross)}for(const rule of t.conditionalOrders||[])for(const triple of Object.keys(t.turns))if([...rule.pair].every(n=>triple.includes(n))){rule.turns[triple]=t.turns[triple];delete t.turns[triple]}}
  // Joining equal-angle parallelograms does not construct their outer alignment.
  // Old saves contain these inferred triples; ignore them until a proof line
  // establishes the relationship. This applies to every use of the area tool.

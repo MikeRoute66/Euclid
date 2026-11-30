@@ -10,6 +10,7 @@ const AngleVisual=(()=>{
   cache.set(lesson,{stamp,entries});return entries;
  }
  function resolve(text,lesson){
+  if(typeof BookThreeFinalVisual!=='undefined')text=BookThreeFinalVisual.resolve(text,lesson);
   const entries=catalog(lesson);if(!entries.length)return text;
   const names=entries.map(e=>e.color).sort((a,b)=>b.length-a.length).join('|'),pattern=new RegExp('\\b(?:angle\\s+)?('+names+')(?:\\s+angle)?\\b','gi');
   return text.replace(pattern,(match,color,offset)=>{
@@ -21,7 +22,7 @@ const AngleVisual=(()=>{
   });
  }
  function decorate(node,text,lesson){
-  node.replaceChildren();let cursor=0;for(let m of text.matchAll(anglePattern)){let name=(m[1]||m[2]).toUpperCase(),entry=catalog(lesson).find(e=>e.key===key(name));if(!entry)continue;node.append(document.createTextNode(text.slice(cursor,m.index)));let span=document.createElement('span');span.className='angle-reference';span.style.color=entry.hex;span.textContent=m[0];span.title=entry.color+' = angle '+entry.angle;node.append(span);cursor=m.index+m[0].length}node.append(document.createTextNode(text.slice(cursor)));
+  node.replaceChildren();let cursor=0;for(let m of text.matchAll(anglePattern)){let name=(m[1]||m[2]).toUpperCase(),entry=catalog(lesson).find(e=>e.key===key(name));if(!entry)continue;node.append(document.createTextNode(text.slice(cursor,m.index)));let span=document.createElement('span');span.className='angle-reference';span.style.color=entry.hex;span.textContent=m[0];span.title=entry.color+' = angle '+entry.angle;node.append(span);cursor=m.index+m[0].length}node.append(document.createTextNode(text.slice(cursor)));if(typeof BookThreeFinalVisual!=='undefined')BookThreeFinalVisual.decorate(node,lesson);
  }
  function diagram(value){return EuclidLogic.diagram(value,(value.lines||[]).filter(l=>l.valid).map(l=>BookOneLogic.parse(l.s)).filter(Boolean))}
  function mount(svg,lesson,value){
@@ -70,7 +71,7 @@ const AngleVisual=(()=>{
   if(ast.kind==='notMutual'){segments.add(ast.a);segments.add(ast.b)}
   if(ast.kind==='circlePair'){segments.add(ast.point+ast.a);segments.add(ast.point+ast.b)}
   const enlarge=(node,p)=>{node.classList.add('proof-highlight');node.setAttribute('transform',`translate(${p}) scale(1.1) translate(${-p[0]} ${-p[1]})`)};
-  const d=diagram(value);
+  const d=diagram(value);if(typeof BookThreeFinalVisual!=='undefined')BookThreeFinalVisual.highlight(svg,circleAst,value,lesson);
   if(typeof BookThreeLogic!=='undefined'){
    const ids=new Set();const collect=t=>{if(t.circle)ids.add(t.circle);for(const id of t.circles||[])ids.add(id);if(t.kind==='conditional'){collect(t.condition);collect(t.body)}};collect(circleAst);
    for(const node of svg.querySelectorAll('.given-circle'))if(ids.has(node.dataset.circle)){const c=BookThreeCircles.circle(value,node.dataset.circle);enlarge(node,c.plot.center)}
@@ -97,5 +98,5 @@ const AngleVisual=(()=>{
   }
  }
  function bind(row,text,svg,value,lesson){row.addEventListener('mouseenter',()=>highlight(svg,text,value,lesson));row.addEventListener('mouseleave',()=>clear(svg));row.addEventListener('focus',()=>highlight(svg,text,value,lesson));row.addEventListener('blur',()=>clear(svg))}
- return {catalog,key,resolve,decorate,mount,highlight,clear,bind};
+ return {colorAt:n=>palette[n%palette.length],catalog,key,resolve,decorate,mount,highlight,clear,bind};
 })();
