@@ -1,7 +1,7 @@
 import {createVerifier} from '../supabase/functions/_shared/runtime.js';
 let failures=0;
 const check=(ok,text)=>{console.log((ok?'PASS ':'FAIL ')+text);if(!ok)failures++};
-for(let n=1;n<=7;n++){
+for(let n=1;n<=15;n++){
  const v=createVerifier(),key='3.'+n,{state,lesson}=v.replay(key,v.fixture(key));
  check(v.grade(state,lesson).complete,key+' reviewed route proves all goals');
  const moved=structuredClone(state);for(const p of Object.values(moved.points)){p[0]=p[0]*1.2+41;p[1]=p[1]*.8-30}
@@ -23,6 +23,13 @@ for(let n=1;n<=7;n++){
  if(n===3){const converse=structuredClone(state);converse.lines=converse.lines.filter(l=>!l.s.startsWith('If CD'));check(!v.grade(converse,lesson).complete,'E3.3 requires the converse separately');const reverse=structuredClone(state);reverse.lines.forEach(l=>l.s=l.s.replace('If AF = FB','If BF = FA'));check(v.grade(reverse,lesson).complete,'Reversed endpoint/equality spellings work inside conditionals')}
  if(n===5){const noMembership=structuredClone(state);for(const r of noMembership.topology.intersections)if(r.point==='F')r.supports=r.supports.filter(s=>s!=='given:C1');check(!v.grade(noMembership,lesson).complete,'An unrecorded point near a circle cannot be used as a radius endpoint')}
  if(n===7){const shortcut=structuredClone(state);shortcut.lines=[{s:'E is the center of circle C1',j:'E3.1'},{s:'AF > FD',j:'CN5'},{s:'AF is longest from F to circle C1',j:'Logic'}];v.grade(shortcut,lesson);check(!shortcut.lines.at(-1).valid,'E3.7 cannot claim the universal bound from a whole/part comparison alone');const noUniqueness=structuredClone(state);noUniqueness.lines=noUniqueness.lines.filter(l=>!l.s.startsWith('If '));check(!v.grade(noUniqueness,lesson).complete,'E3.7 includes the uniqueness argument, not just two equal segments')}
+ if(n>=8){const self=structuredClone(state);self.lines.at(-1).j='E3.'+n;v.grade(self,lesson);check(!self.lines.at(-1).valid,key+' cannot justify itself with its own theorem')}
+ if(n===9){const later={...lesson,id:72,proposition:10,key:'3.10'},reuse=structuredClone(state);reuse.lines=[...lesson.givens.map(s=>({s,j:'Given'})),{s:'D is the center of circle C1',j:'E3.9'}];check(v.grade(reuse,later).complete,'E3.9 is reusable from three recorded equal distances in a later proof')}
+ if(n===10){const leak=structuredClone(state);leak.lines=[{s:'H is the center of circle C2',j:'Logic'}];v.grade(leak,lesson);check(!leak.lines[0].valid,'E3.10 third-point membership does not escape its case')}
+ if(n===11||n===12){const leak=structuredClone(state);leak.lines=[{s:'FJ = FI',j:'D15'}];v.grade(leak,lesson);check(!leak.lines[0].valid,key+' hypothetical contact radii do not become global facts')}
+ if(n===13){const leak=structuredClone(state);leak.lines=[{s:'BD lies inside circle C1',j:'E3.2'}];v.grade(leak,lesson);check(!leak.lines[0].valid,'E3.13 hypothetical second contacts do not become recorded circle members')}
+ if(n===14){const noFeet=structuredClone(state);noFeet.facts=noFeet.facts.filter(raw=>!raw.startsWith('book:')||JSON.parse(raw.slice(5)).operation!=='perpendicular');noFeet.lines=[{s:'If EF = EG then AB and CD are equally distant from the center of circle C1',j:'D3.4'}];v.grade(noFeet,lesson);check(!noFeet.lines[0].valid,'E3.14 equal lengths without recorded perpendicular feet do not establish chord distance');const missingConverse=structuredClone(state);missingConverse.lines=missingConverse.lines.filter(l=>!l.s.startsWith('If EF = EG'));check(!v.grade(missingConverse,lesson).complete,'E3.14 requires its converse independently')}
+ if(n===15){const missingNear=structuredClone(state);missingNear.lines=[{s:'EI > EH',j:'D3.5'}];v.grade(missingNear,lesson);check(!missingNear.lines[0].valid,'E3.15 definition of distance order requires the stated nearer-chord relation')}
 }
 {
  const v=createVerifier(),events=v.fixture('3.7'),copy=[{kind:'select',reference:'I2'},...['E','E','A'].map(name=>({kind:'point',name})),{kind:'statement',statement:'EJ = EA',line:null},{kind:'select',reference:'D15'},{kind:'justify',line:v.replay('3.7',events).state.lines.length,reference:'D15'}];

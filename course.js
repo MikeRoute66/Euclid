@@ -1,5 +1,5 @@
 /* Reviewed releases are installed in proposition order. Book III currently
- * exposes only its first seven source-audited lessons. */
+ * exposes only its first fifteen source-audited lessons. */
 EuclidBooks.install(2,BOOK_TWO_LESSONS,BOOK_TWO_DEFINITIONS,BOOK_TWO_BUILD_MODES);
 
-EuclidBooks.install(3,BOOK_THREE_LESSONS,BOOK_THREE_DEFINITIONS,BOOK_THREE_BUILD_MODES,7);
+EuclidBooks.install(3,BOOK_THREE_LESSONS,BOOK_THREE_DEFINITIONS,BOOK_THREE_BUILD_MODES,15);

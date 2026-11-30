@@ -1,6 +1,6 @@
-# Book III: propositions 1-7
+# Book III: propositions 1-15
 
-This release installs a reviewed prefix of seven propositions. E3.8-37 are not exposed. It adds 11 readable Book III definitions, named given circles, the reusable E3.1 center tool, conditional proof clauses, and 69 total playable stages. Existing Book I/II records and reference identities stay compatible.
+This release installs a reviewed prefix of fifteen propositions. E3.16-37 are not exposed. It adds 11 readable Book III definitions, named given circles, the reusable E3.1 center tool, conditional proof clauses, and 77 total playable stages. Existing records and reference identities stay compatible.
 
 ## Comparison with Euclid
 
@@ -26,14 +26,34 @@ Circle membership requires an authored given or a selected `given:C1` intersecti
 
 ## Verification
 
-- `deno run tests/book3-rule-tests.js`: all seven proofs, moved drawing coordinates, unknown-center negatives, wrong references, missing contradictions/center records/membership, conditional leakage, E3.3's independent converse, and E3.7's universal-bound and uniqueness prerequisites.
-- `python tests/run-firefox-entry-checks.py --suite book3 --width 390 --height 844`: all 112 practice/learning combinations through the real form, proof-line handlers, and Learning-mode actions; source proof validation, saved-state round trips, and geometry independence. Repeat at 900 by 800 for desktop.
+- `deno run tests/book3-rule-tests.js`: all fifteen proofs, moved drawing coordinates, unknown-center negatives, wrong references, missing contradictions/center records/membership, conditional leakage, E3.3's independent converse, and E3.7's universal-bound and uniqueness prerequisites.
+- `python tests/run-firefox-entry-checks.py --suite book3 --width 390 --height 844`: all 240 practice/learning combinations through the real form, proof-line handlers, and Learning-mode actions; source proof validation, saved-state round trips, and geometry independence. Repeat at 900 by 800 for desktop.
 - `python tests/run-firefox-entry-checks.py --suite book3manual --lesson 1 --width 900 --height 800`: native pointer/menu construction of the unknown center, including both circle intersections.
 - The same native driver with `--lesson 7 --width 390 --height 844` checks the copied angle on the opposite side, its nearby circle crossing, all construction records, and the full proof against that manual geometry.
-- The ranked replay suite now covers all 69 source routes and their batched validation. Existing Book I, entry, tutorial, and Book II checks remain release regressions.
+- Native pointer checks also cover the E3.10 bisector intersection, E3.11 internal-contact diagram, both E3.13 cases, and both E3.15 auxiliary chord crossings.
+- The ranked replay suite now covers all 77 source routes and their batched validation. Existing Book I, entry, tutorial, and Book II checks remain release regressions.
 
 All browser artifacts and detailed logs are kept in the ignored `.browser-check-release` directory. Book III expands the rule/course fingerprint; deploy the matching server verifier before publishing the updated client.
 
-The prior published Book I/II verifier version is `c3e34a3317fa7c6ecc4a`; the final release is `425a0109a59cda8e4cdd` (via staging verifier `c6a0e080afa595bb5c6f`). Old accepted Book I/II inferences remain accepted (the isosceles-angle rule additionally recognizes equivalent ray names). The compatibility migration moves only their already verified best-time rows to the new version, preserving times, players, achievement timestamps, and underlying attempt records. This prevents adding Book III from clearing the existing leaderboard view.
+For the November 15 prefix release, the prior published Book I/II verifier version was `c3e34a3317fa7c6ecc4a`; the final release is `425a0109a59cda8e4cdd` (via staging verifier `c6a0e080afa595bb5c6f`). Old accepted Book I/II inferences remain accepted (the isosceles-angle rule additionally recognizes equivalent ray names). The compatibility migration moves only their already verified best-time rows to the new version, preserving times, players, achievement timestamps, and underlying attempt records. This prevents adding Book III from clearing the existing leaderboard view.
 
 The point tool also registers an existing point on a named given circle. Merely copying a length to an endpoint that visually coincides with the circumference does not supply membership; explicitly marking that endpoint does. This parity has both a positive replay test and an unmarked-endpoint negative.
+
+## November 28 continuation
+
+| Proposition | Source argument and implementation |
+| --- | --- |
+| [E3.8](https://mathcs.clarku.edu/~djoyce/elements/bookIII/propIII8.html) | Triangle inequalities bound the diameter distances; E1.24 orders the far distances and E1.21 orders the near distances. Copy a central angle and use SAS for the second equal distance. A third candidate contradicts strict order. B is the center and J the copied endpoint here. |
+| [E3.9](https://mathcs.clarku.edu/~djoyce/elements/bookIII/propIII9.html) | Bisect AB and BC, join the midpoints to D, and continue both lines. SSS gives perpendicular bisectors. The corollary of E3.1 places the center on both, hence at their unique intersection D. ED and FD name the extended lines without extra circle-crossing labels. |
+| [E3.10](https://mathcs.clarku.edu/~djoyce/elements/bookIII/propIII10.html) | Assume a third common point C. Bisect two chords and construct their perpendiculars, extending the second toward intersection H. E3.1 places both centers at H, contradicting E3.5. Membership of C in the second circle exists only in that case. |
+| [E3.11](https://mathcs.clarku.edu/~djoyce/elements/bookIII/propIII11.html) | Find both centers and draw their line. An assumed off-line internal contact J gives a triangle inequality. Substituting radii and subtracting the center distance makes a proper part greater than its axial whole. Opposing strict comparisons discharge the case. |
+| [E3.12](https://mathcs.clarku.edu/~djoyce/elements/bookIII/propIII12.html) | An assumed off-line external contact gives equal radii. The center distance exceeds its two end pieces, but the triangle inequality makes it smaller than their equal sum. The contradiction forces the contact onto the centers line. |
+| [E3.13](https://mathcs.clarku.edu/~djoyce/elements/bookIII/propIII13.html) | Both cases are required. Two internal contacts lie on the centers line by E3.11; equal radii then contradict whole/part order. For external contacts the common open chord is inside both circles by E3.2 yet outside one by the definition of external touching. |
+| [E3.14](https://mathcs.clarku.edu/~djoyce/elements/bookIII/propIII14.html) | Draw center perpendiculars and radii. E3.3 bisects the chords. Equal chords give equal halves; E1.47 and subtraction give equal perpendicular squares and lengths, then D3.4. Independently reverse the square argument to recover equal halves and whole chords. Squaring the equal radii and adding both pairs of equal halves are explicit. |
+| [E3.15](https://mathcs.clarku.edu/~djoyce/elements/bookIII/propIII15.html) | Cut the shorter center perpendicular from the longer and raise a perpendicular there. Extend it both ways and mark L/M. E3.14 equates this auxiliary chord with the nearer chord. Triangle inequality gives the diameter bound, and E1.24 compares the auxiliary and farther chords. |
+
+In E3.11-E3.13, dashed points are supplied hypothetical witnesses. Their circle memberships exist only in the checked private case. Joined radii and the centers line must be constructed normally. The schematic axial crossings need not coincide with the true visible contact: proving that they must coincide discharges the assumed impossible configuration. No hypothetical radius or chord is an ordinary construction fact.
+
+The extended calculus adds the perpendicular-bisector corollary, uniqueness of intersecting center lines, explicit contact cases, nonnegative square-root inference, and chord-distance definitions. These rules use records and accepted premises, never lesson goals or proof recipes. Universal bounds remain Euclidean domain lemmas with explicit dependencies and inspectable outlines.
+
+Reviewed November 28 and published November 30, the expanded verifier is `39d381862e34a1b8177b`. The compatibility migration retains verified best times from `425a0109a59cda8e4cdd`, including E3.1-E3.7. New attempts accept all 77 stages. Special-format intermediate and concluding statements use automatic wording and normal justification settings.

@@ -4,7 +4,7 @@ const BookThreeCircles=(()=>{
  const objects=value=>value.givenCircles||[];
  const circle=(value,id)=>objects(value).find(c=>c.id===id);
  function initialize(value,lesson){if(lesson.givenCircles)value.givenCircles=structuredClone(lesson.givenCircles)}
- function member(value,id,name){const c=circle(value,id);return !!c&&(c.members.includes(name)||value.topology?.intersections.some(r=>r.point===name&&r.supports.includes('given:'+id)))}
+ function member(value,id,name){const c=circle(value,id);return !!c&&(c.members.includes(name)||(value.scopedCirclePoints||[]).some(r=>r.circle===id&&r.point===name)||value.topology?.intersections.some(r=>r.point===name&&r.supports.includes('given:'+id)))}
  function mark(value,id,name){return !!circle(value,id)&&!!value.points[name]}
  function centerRecords(value){return (value.facts||[]).flatMap(raw=>{if(!raw.startsWith('center:'))return [];try{const r=JSON.parse(raw.slice(7));return validCenter(value,r)?[r]:[]}catch{return []}})}
  function validCenter(value,r){return r?.rule==='E3.1'&&typeof r.circle==='string'&&Array.isArray(r.inputs)&&r.inputs.length===3&&new Set(r.inputs).size===3&&r.inputs.every(n=>member(value,r.circle,n))&&/^[A-Z]$/.test(r.output)&&value.points[r.output]&&r.inputs.every(n=>n!==r.output)}

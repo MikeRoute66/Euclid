@@ -6,10 +6,10 @@ Book III. Unfinished lessons must not appear as public stages.
 
 ## Current state
 
-- The working tree installs 48 Book I, 14 Book II, and 7 Book III lessons (69 stages).
+- The working tree installs 48 Book I, 14 Book II, and 15 Book III lessons (77 stages).
   Book II passed all 224 practice-mode cases against one unchanged source
   fingerprint, plus Book I, visual, save, and compact viewport checks. Results
-  are recorded in `book2-validation.json`. Book III now installs its first seven reviewed propositions (69 stages total), with 112 practice/learning cases. See `book3-source-audit.md`.
+  are recorded in `book2-validation.json`. Book III now installs its first fifteen reviewed propositions (77 stages total), with 240 practice/learning cases. See `book3-source-audit.md`.
 - Book-qualified presentation: E1.1, E2.1, E3.1. Definitions have qualified public
   identities, with legacy Book I references adapted to its existing calculus.
 - Version 2 exports and autosaves use stable `book.proposition` progress keys,

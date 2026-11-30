@@ -1,6 +1,6 @@
 # Euclid workshop
 
-A buildless, browser-only workshop for all 62 propositions of Euclid's Elements, Books I and II. Open `index.html`, or serve the folder with `python -m http.server 8000` and visit http://localhost:8000.
+A buildless, browser-only workshop for 77 propositions of Euclid's Elements: Books I and II and the first fifteen of Book III. Open `index.html`, or serve the folder with `python -m http.server 8000` and visit http://localhost:8000.
 
 ## GitHub Pages
 
@@ -36,7 +36,7 @@ The main menu opens on startup and is available from Menu in the header. **Play*
 
 **Tutorial** opens 28 short construction and proof lessons using the same bottom menus as Play. Each lesson performs a useful action: draw or mark an object, superpose figures, or justify a formal statement. Vocabulary-only click and classification exercises are omitted; all definitions remain available for reference. Correct examples advance automatically after 500 ms. Tutorial completion is stored separately and never affects proposition progress or ranked times. See [the tutorial coverage notes](docs/tutorial.md).
 
-The book and proposition selectors and the searchable main-menu list cover E1.1-E1.48, E2.1-E2.14, and E3.1-E3.7. Earlier propositions are available as tools when studying a later proposition; current and later propositions cannot justify their own conclusions. Right-click a justified line to inspect its deduction or reference.
+The book and proposition selectors and the searchable main-menu list cover E1.1-E1.48, E2.1-E2.14, and E3.1-E3.15. Earlier propositions are available as tools when studying a later proposition; current and later propositions cannot justify their own conclusions. Right-click a justified line to inspect its deduction or reference.
 
 Book III displays an assumption once above each hypothetical proof block. Enter ordinary statements within it, such as `JA = JB`; the checker retains the assumption internally. Independent statements can be reordered or interleaved with a hypothetical argument; the teaching sequence does not supply mathematical dependencies. Editing a scoped line keeps its original assumption. Learning guidance, supplied proofs, and restored progress use the same compact display.
 

@@ -3075,7 +3075,8 @@
         "E1.4"
       ],
       "hasCorollary": false,
-      "auditStatus": "pending"
+      "auditStatus": "source-route-reviewed",
+      "audit": "docs/book3-source-audit.md"
     },
     {
       "key": "3.9",
@@ -3185,7 +3186,8 @@
         "E3.1"
       ],
       "hasCorollary": false,
-      "auditStatus": "pending"
+      "auditStatus": "source-route-reviewed",
+      "audit": "docs/book3-source-audit.md"
     },
     {
       "key": "3.10",
@@ -3268,7 +3270,8 @@
         "E3.5"
       ],
       "hasCorollary": false,
-      "auditStatus": "pending"
+      "auditStatus": "source-route-reviewed",
+      "audit": "docs/book3-source-audit.md"
     },
     {
       "key": "3.11",
@@ -3350,7 +3353,8 @@
         "E1.20"
       ],
       "hasCorollary": false,
-      "auditStatus": "pending"
+      "auditStatus": "source-route-reviewed",
+      "audit": "docs/book3-source-audit.md"
     },
     {
       "key": "3.12",
@@ -3442,7 +3446,8 @@
         "E1.20"
       ],
       "hasCorollary": false,
-      "auditStatus": "pending"
+      "auditStatus": "source-route-reviewed",
+      "audit": "docs/book3-source-audit.md"
     },
     {
       "key": "3.13",
@@ -3570,7 +3575,8 @@
         "E3.2"
       ],
       "hasCorollary": false,
-      "auditStatus": "pending"
+      "auditStatus": "source-route-reviewed",
+      "audit": "docs/book3-source-audit.md"
     },
     {
       "key": "3.14",
@@ -3725,7 +3731,8 @@
         "E1.47"
       ],
       "hasCorollary": false,
-      "auditStatus": "pending"
+      "auditStatus": "source-route-reviewed",
+      "audit": "docs/book3-source-audit.md"
     },
     {
       "key": "3.15",
@@ -3880,7 +3887,8 @@
         "E1.24"
       ],
       "hasCorollary": false,
-      "auditStatus": "pending"
+      "auditStatus": "source-route-reviewed",
+      "audit": "docs/book3-source-audit.md"
     },
     {
       "key": "3.16",

@@ -3,25 +3,25 @@ addEventListener('load',async()=>{
  const check=(ok,text)=>{results.push((ok?'PASS ':'FAIL ')+text);if(!ok)failures++},pause=()=>new Promise(r=>setTimeout(r,0));
  try{
   $('#continue-menu').click();
-  check(LESSONS.length===69&&BOOK_THREE_LESSONS.length===7,'Only the first seven Book III propositions are installed');
+  check(LESSONS.length===77&&BOOK_THREE_LESSONS.length===15,'The first fifteen Book III propositions are installed');
   for(const lesson of BOOK_THREE_LESSONS){
    const position=EuclidBooks.position(lesson.key);Object.assign(settings,DEFAULT_SETTINGS,{soundEffects:false});saved={};load(position);
    const built=suppliedConstruction(position);Object.assign(state,built);state.lines.push(...lesson.proofGuide.map(s=>({s:s.s,j:s.j})));render();
    check(state.completed&&state.lines.every(l=>l.valid),lesson.key+' source route validates with recorded construction');
    check([...document.querySelectorAll('#lines .proofline strong')].every(node=>!/^If /i.test(node.textContent)),lesson.key+' displays plain statements in every hypothetical block');
-   check($('#lines .scope-start')?.dataset.assumption.startsWith('Assume '),lesson.key+' displays the assumption separately from numbered statements');
+   if(lesson.proofGuide.some(step=>ProofScopes.split(step.s)))check($('#lines .scope-start')?.dataset.assumption.startsWith('Assume '),lesson.key+' displays the assumption separately from numbered statements');
    const conditionalIndex=state.lines.findIndex(l=>/^If /i.test(l.s));
-   beginEdit(conditionalIndex);const original=state.lines[conditionalIndex].s;
+   if(conditionalIndex>=0){beginEdit(conditionalIndex);const original=state.lines[conditionalIndex].s;
    check($('#statement').value===ProofScopes.split(original).body,lesson.key+' edit field contains only the statement');
    $('#lineform').dispatchEvent(new Event('submit',{bubbles:true,cancelable:true}));
-   check(state.lines[conditionalIndex].s===original&&state.lines[conditionalIndex].valid,lesson.key+' editing a closed block preserves its original assumption');
+   check(state.lines[conditionalIndex].s===original&&state.lines[conditionalIndex].valid,lesson.key+' editing a closed block preserves its original assumption');}
    if(lesson.proposition===1)check($('#lines').children[4].querySelector('strong').textContent==='JA = JB','E3.1 numbered line five is exactly JA = JB');
    const full=structuredClone(state),moved=structuredClone(state);for(const p of Object.values(moved.points)){p[0]=p[0]*1.17+43;p[1]=p[1]*.83-25}
-   const earlyCase=structuredClone(full);earlyCase.lines=earlyCase.lines.slice(0,lesson.givens.length);
+   if(conditionalIndex>=0){const earlyCase=structuredClone(full);earlyCase.lines=earlyCase.lines.slice(0,lesson.givens.length);
    const firstCase=ProofScopes.split(lesson.proofGuide.find(step=>ProofScopes.split(step.s)).s);
    check(ProofScopes.input(firstCase.body,earlyCase,lesson,null)==='If '+firstCase.condition+' then '+firstCase.body,lesson.key+' hypothetical statements can precede independent earlier steps');
    earlyCase.lines=full.lines.slice(0,conditionalIndex+1);
-   check(lesson.proofGuide.filter(step=>!ProofScopes.split(step.s)).every(step=>ProofScopes.input(step.s,earlyCase,lesson,null)===step.s),lesson.key+' independent steps stay unconditional when interleaved with a hypothetical block');
+   check(lesson.proofGuide.filter(step=>!ProofScopes.split(step.s)).every(step=>ProofScopes.input(step.s,earlyCase,lesson,null)===step.s),lesson.key+' independent steps stay unconditional when interleaved with a hypothetical block');}
    if(lesson.proposition===1){
     state.lines=state.lines.slice(0,3);render();
     for(const [s,j] of [['ja = jb','D15'],['da = db','I10']]){
@@ -70,7 +70,7 @@ addEventListener('load',async()=>{
     check(state.completed&&state.lines.every(l=>l.valid),lesson.key+' mode '+mask+' learning '+learningMode+': '+(state.lines.find(l=>!l.valid)?.error||$('#instruction').textContent));cases++;await pause();
    }
   }
-  check(cases===112,'All 112 Book III practice/learning combinations exercised');
+  check(cases===240,'All 240 Book III practice/learning combinations exercised');
   check(PROOF_ENTRY_ERRORS.length===0,'No uncaught browser errors');
  }catch(error){check(false,error.stack||String(error))}
  const node=document.createElement('pre');node.id='qa-result';node.textContent=results.join('\n')+'\n'+(failures?'CHECKS FAILED':'ALL CHECKS PASSED');document.body.append(node);

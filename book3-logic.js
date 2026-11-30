@@ -2,7 +2,7 @@
  * Circle rules consume recorded incidence, never drawing centers or radii. */
 const BookThreeLogic=(()=>{
  const parseBase=s=>BookOneLogic.parse(s),sort=s=>[...s].sort().join('');
- function parse(text){let s=text.trim().replace(/\.$/,'').toUpperCase(),m;
+ function parse(text){let s=text.trim().replace(/\.$/,'').toUpperCase(),m;if(typeof BookThreeMoreLogic!=='undefined'){const more=BookThreeMoreLogic.parse(s);if(more)return more}
   if((m=s.match(/^IF (.+?) THEN (.+)$/))){const condition=parse(m[1])||parseBase(m[1]),body=parse(m[2])||parseBase(m[2]);return condition&&body?{kind:'conditional',condition,body}:null}
   if((m=s.match(/^(.+?) AND (.+)$/))){const a=parse(m[1])||parseBase(m[1]),b=parse(m[2])||parseBase(m[2]);if(a&&b)return {kind:'conjunction',items:[a,b]}}
   if(s==='CONTRADICTION')return {kind:'contradiction'};
@@ -33,6 +33,9 @@ const BookThreeLogic=(()=>{
   }
   const copy={...t};delete copy._reference;for(const field of ['line','chord','segment'])if(copy[field])copy[field]=sort(copy[field]);
   if(t.kind==='notMutual')[copy.a,copy.b]=[sort(t.a),sort(t.b)].sort();
+  if(t.kind==='chordDistance')[copy.a,copy.b]=[sort(t.a),sort(t.b)].sort();
+  if(t.kind==='chordNear'){copy.a=sort(t.a);copy.b=sort(t.b)}
+  if(t.kind==='contactPair')copy.points=sort(t.points);
   if(t.kind==='circlePair')[copy.a,copy.b]=[t.a,t.b].sort();
   return JSON.stringify(copy);
  }
@@ -55,7 +58,7 @@ const BookThreeLogic=(()=>{
     const ordered=item.place==='outside'?[item.chord[0]+item.point+item.chord[1],center+witness.point+item.point]:[item.chord[0]+item.point+item.chord[1],center+item.point+witness.point];
     for(const line of ordered){value.topology.lines.push(line);for(let i=0;i<line.length;i++)for(let j=i+1;j<line.length;j++){const a=line[i],b=line[j],k=sort(a+b);value.topology.directions[k]=a<b?1:-1}delete value.topology.turns[sort(line)]}
     if(item.place==='on')value.scopedCirclePoints=[{circle:item.circle,point:item.point}];
-   }else return null;
+   }else if(typeof BookThreeMoreLogic==='undefined'||!BookThreeMoreLogic.assume(item,value,c,givens))return null;
   }
   const nested=BookOneLogic.context(value,c.lesson);
   for(const f of givens)nested.accept(f,'Given');
@@ -75,6 +78,7 @@ const BookThreeLogic=(()=>{
    const nested=scope(t.condition,c);if(!nested)return {ok:false,error:'The conditional needs recorded circles, a valid assumption, and its auxiliary construction.'};
    const result=nested.check(t.body,reference);return result.ok?ok('Conditional argument: '+(result.explanation||reference),result.sourcePropositions||[],result.derivation?.steps||[]):result;
   }
+  if(typeof BookThreeMoreLogic!=='undefined'){const more=BookThreeMoreLogic.check(t,reference,c);if(more)return more}
   if(reference==='Given')return null;
   if(t.kind==='contradiction')return reference==='Logic'&&contradiction(c)?ok('Contradiction within this assumption'): {ok:false,error:'First establish an equality and an incompatible strict inequality in this same assumption.'};
   if(reference==='D15'&&t.kind==='eq'&&t.left.length===1&&t.right.length===1&&t.left[0].kind==='length'&&t.right[0].kind==='length'){
