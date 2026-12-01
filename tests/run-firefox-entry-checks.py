@@ -18,7 +18,7 @@ import uuid
 
 root = Path(__file__).resolve().parents[1]
 parser = argparse.ArgumentParser()
-parser.add_argument('--suite',choices=['entry','ranked','leaderboard','tutorial','onboarding','semicircle','book3','book3manual','book3view','book3finalview','learningtools','autoconclusions'],default='entry')
+parser.add_argument('--suite',choices=['entry','ranked','leaderboard','tutorial','onboarding','squareangles','semicircle','book3','book3manual','book3view','book3finalview','learningtools','autoconclusions'],default='entry')
 parser.add_argument('--lesson',type=int,choices=range(1,38),default=1)
 parser.add_argument('--from-lesson',type=int,default=1)
 parser.add_argument('--through-lesson',type=int,default=37)
@@ -57,6 +57,8 @@ if options.suite=='ranked':
     tests='<script src="tests/ranked-browser-tests.js"></script>'
 elif options.suite=='leaderboard':
     tests='<script src="tests/leaderboard-browser-tests.js"></script>'
+elif options.suite=='squareangles':
+    tests='<script src="tests/square-angle-browser-tests.js"></script>'
 elif options.suite=='onboarding':
     tests='<script src="tests/onboarding-browser-tests.js"></script>'
 elif options.suite=='tutorial':
