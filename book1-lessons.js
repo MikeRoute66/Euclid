@@ -128,10 +128,11 @@ let appliedConstruction=BOOK_ONE_ADDITIONS.find(l=>l.id===44);appliedConstructio
 appliedConstruction.construction[1].text='Apply triangle CDE at B along the extension of AB beyond B, creating BIJK.';
 let complementProof=BOOK_ONE_ADDITIONS.find(l=>l.id===43).proofGuide;complementProof.splice(3,0,guide('EH is parallel to CK','I30'),guide('HC is parallel to EK','I30'));
 let appliedProof=BOOK_ONE_ADDITIONS.find(l=>l.id===44).proofGuide;appliedProof.splice(appliedProof.length-1,0,guide('angle ABQ = angle KBI','I15'));
+BOOK_ONE_ADDITIONS.find(l=>l.id===47).givens=['angle CAB is right'];
 reviseProof(47,[
- ['angle BAC is right','Given'],['BCDE is a square','I46'],['ABFG is a square','I46'],['ACHI is a square','I46'],
- ['angle CAB = right angle','P4'],['angle BAG = right angle','P4'],['angle CAB + angle BAG = 2 right angles','CN2'],['CAG are collinear','I14'],
- ['angle BAC = right angle','P4'],['angle CAI = right angle','P4'],['angle BAC + angle CAI = 2 right angles','CN2'],['BAI are collinear','I14'],
+ ['angle CAB is right','Given'],['BCDE is a square','I46'],['ABFG is a square','I46'],['ACHI is a square','I46'],
+ ['angle BAG = right angle','P4'],['angle CAB + angle BAG = 2 right angles','CN2'],['CAG are collinear','I14'],
+ ['angle CAI = right angle','P4'],['angle BAC + angle CAI = 2 right angles','CN2'],['BAI are collinear','I14'],
  ['AB = BF','D22'],['BE = BC','D22'],['angle ABF = angle EBC','P4'],['angle ABE = angle FBC','CN2'],['ABE is congruent to FBC','I4'],['area ABE = area FBC','I4'],
  ['BKLE is a parallelogram','D22'],['area BKLE = 2 area ABE','I41'],['area ABFG = 2 area FBC','I41'],['2 area ABE = 2 area FBC','CN2'],['area BKLE = area ABFG','CN1'],
  ['AC = CH','D22'],['CD = CB','D22'],['angle BCD = angle ACH','P4'],['angle ACD = angle BCH','CN2'],['ACD is congruent to HCB','I4'],['area ACD = area BCH','I4'],

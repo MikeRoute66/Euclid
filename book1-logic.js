@@ -78,7 +78,12 @@ const BookOneLogic=(()=>{
   function certificateClaims(){let stamp=state.facts.join('\u0000');if(stamp===certificateStamp)return certificateCache;let claims=[];for(let raw of state.facts){if(!raw.startsWith('book:'))continue;try{let record=JSON.parse(raw.slice(5));let reference=EuclidBooks.dependencyRule(record.rule);if((typeof record.rule==='number'?record.rule<lesson.id:EuclidBooks.earlier(reference,lesson))&&EuclidConstruction.certificate(record,state.points)&&record.claims?.every(s=>parse(s)))for(let s of record.claims)claims.push({rule:reference,claim:parse(s),record})}catch{}}certificateStamp=stamp;certificateCache=claims;return claims}
   function preferredReferences(t){return atomic(t)&&t.left[0].kind==='length'&&equilateral(t)?['D20']:[]}
   function sourceReferences(t){return [...new Set([...certificateClaims().filter(c=>key(c.claim)===key(t)).map(c=>c.rule),...facts.filter(f=>f.kind==='congruence'&&parts(t,f)||t.kind==='right'&&right(t.angle)&&atomic(f)&&f.left[0].kind==='angle'&&[...f.left,...f.right].some(v=>canonical(v.term)===canonical(A+t.angle))).map(f=>origins.get(f)).filter(r=>/^(?:I|E[23]\.)/.test(r||''))])]}
-  function accept(t,reference){if(t.kind==='conditional')t._reference=reference;origins.set(t,reference);facts.push(t)}
+  function hypothesisKey(t){
+   if(t?.kind==='right')return 'given-right:'+canonical(A+t.angle);
+   if(atomic(t))for(const [angle,unit] of [[t.left[0],t.right[0]],[t.right[0],t.left[0]]])if(angle.term.startsWith(A)&&unit.term==='RIGHT')return 'given-right:'+canonical(angle.term);
+   return key(t);
+  }
+  function accept(t,reference){if(t.kind==='conditional')t._reference=reference;origins.set(t,reference);facts.push(t);if(reference==='Given'&&t.kind==='right'){const value=equality(A+t.angle,'RIGHT');origins.set(value,reference);facts.push(value)}}
   function certificate(t,reference){return certificateClaims().some(c=>c.rule===reference&&key(c.claim)===key(t))}
   function circleEquality(t){if(!atomic(t)||t.left[0].kind!=='length'||t.right[0].kind!=='length')return false;let x=t.left[0].term,y=t.right[0].term;return state.circles.some(c=>{let end=s=>s[0]===c.a?s[1]:s[1]===c.a?s[0]:null,a=end(x),b=end(y);return a&&b&&EuclidConstruction.radius(state,c,a)&&EuclidConstruction.radius(state,c,b)})}
   function quadrilateralPart(t){return [...facts,...certificateClaims().map(c=>c.claim)].some(f=>{if(f.kind!=='shape'||f.property!=='square')return false;let p=f.polygon,edges=[...p].map((a,i)=>a+p[(i+1)%4]);if(atomic(t)&&t.left[0].kind==='length'&&t.right[0].kind==='length')return f.property==='square'&&[t.left[0].term,t.right[0].term].every(s=>edges.some(e=>sort(e)===sort(s)));if(t.kind==='parallel')return false;if(f.property!=='square')return false;let x=t.kind==='right'?t.angle[0]+t.angle[1]:t.a,y=t.kind==='right'?t.angle[1]+t.angle[2]:t.b;return ['right','perpendicular'].includes(t.kind)&&edges.some((e,i)=>lineKey(x)===lineKey(e)&&lineKey(y)===lineKey(edges[(i+1)%4])||lineKey(y)===lineKey(e)&&lineKey(x)===lineKey(edges[(i+1)%4]));})}
@@ -194,7 +199,7 @@ const BookOneLogic=(()=>{
    if(t.kind==='parallel'&&lineKey(t.a)===lineKey(t.b))return {ok:false,error:'Coincident lines are not distinct parallel lines.'};
    const number=Number(reference?.slice(1));if(/^I\d+$/.test(reference)&&number>=lesson.id)return {ok:false,error:'Use an earlier proposition; the current result cannot justify itself.'};
    let ok=false,reason='';
-   if(reference==='Given'){ok=(lesson.givens||[]).some(s=>key(parse(s))===key(t));reason='Hypothesis.'}
+   if(reference==='Given'){ok=(lesson.givens||[]).some(s=>hypothesisKey(parse(s))===hypothesisKey(t));reason='Hypothesis.'}
    else if(certificate(t,reference)){ok=true;reason='Certified construction using '+reference+'.'}
    else if(reference==='D15'){ok=circleEquality(t);reason='Both endpoints must be recorded on the same constructed circle. Mark the circle endpoint or intersection explicitly with D1; P3 records the endpoint used to define the circle.'}
    else if(reference==='D2.1'){ok=lesson.book>=2&&rectangleProductIdentity(t);reason='A rectangle is contained by its adjacent perpendicular sides. Parallel sides, a right angle, and any substituted side lengths must already be established.'}

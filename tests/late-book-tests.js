@@ -47,7 +47,7 @@ addEventListener('load',()=>{
     check(geometry.topology.intersections.find(r=>r.point==='F')?.supports.join(',')==='AD,circle:AE','E.48 circle intersection records precisely its selected supports');
    }
    // Remove essential premises/records; a visually identical drawing is not evidence.
-   const missingGiven={38:'BC = EF',39:'area ABC = area ABD',40:'BC = EF',41:'ABCD is a parallelogram',43:'ABCD is a parallelogram',47:'angle BAC is right',48:'BC^2 = AB^2 + AC^2'}[id];
+   const missingGiven={38:'BC = EF',39:'area ABC = area ABD',40:'BC = EF',41:'ABCD is a parallelogram',43:'ABCD is a parallelogram',47:'angle CAB is right',48:'BC^2 = AB^2 + AC^2'}[id];
    let value={...structuredClone(geometry),lines:(lesson.proofGuide||lesson.hintSteps).filter(l=>l.s!==missingGiven).map(l=>({s:l.s,j:l.j}))};
    if(missingGiven)check(!EuclidLogic.grade(value,lesson).complete,'essential premise cannot be omitted: '+missingGiven);
    for(let operation of ({42:['midpoint'],44:['equalArea'],45:['equalArea','applyArea'],46:['perpendicular'],47:['square'],48:['perpendicular']}[id]||[])){
