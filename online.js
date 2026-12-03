@@ -5,7 +5,7 @@ const Ranked=(()=>{
  const OPTIONS_KEY='euclid-ranked-practice-options-v1';
  function savedOptions(){try{const value=JSON.parse(localStorage.getItem(OPTIONS_KEY));if(value&&Object.keys(HARD).every(k=>typeof value[k]==='boolean'))return value}catch{}return null}
  const client=globalThis.supabase?.createClient(ONLINE_CONFIG.url,ONLINE_CONFIG.publishableKey,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:false}});
- let user=null,username='',attempt=null,epoch=0,chain=Promise.resolve(),practice=null,previousOptions=savedOptions(),authMode='login',message='',submitting=false,ready=false;
+ let user=null,username='',attempt=null,epoch=0,chain=Promise.resolve(),practice=null,previousOptions=savedOptions(),authMode='login',message='',submitting=false,ready=false,passwordBusy=false;
  function format(ms){const seconds=Math.max(0,Math.floor(ms/1000));return Math.floor(seconds/60)+':'+String(seconds%60).padStart(2,'0')+'.'+String(Math.floor(ms%1000/100))}
  async function api(body,authenticated=true){
   if(!client)throw Error('Online services are unavailable. Practice is still available.');
@@ -24,6 +24,8 @@ const Ranked=(()=>{
   if(q('#account-player'))q('#account-player').textContent=username;
   if(q('#account-signed-in'))q('#account-signed-in').hidden=!user;
   if(q('#account-signed-out'))q('#account-signed-out').hidden=!!user;
+  if(q('#account-password-username'))q('#account-password-username').value=username;
+  if(!user)resetPasswordForm();
   const pending=settings.rankedMode&&!attempt;
   document.body.classList.toggle('ranked-pending',pending);
   const workspace=q('.workspace'),shelf=q('.shelf');if(workspace)workspace.inert=pending;if(shelf)shelf.inert=pending&&!(typeof Tutorial!=='undefined'&&Tutorial.usingMenus());
@@ -105,7 +107,7 @@ const Ranked=(()=>{
   cancel();begin();return true;
  }
  function showAccount(){
-  controls();q('#account-status').textContent='';
+  controls();resetPasswordForm();q('#account-status').textContent=passwordBusy?'Updating password...':'';
   if(!q('#account-dialog').open)q('#account-dialog').showModal();
   (user?q('#account-close'):q('#account-username')).focus();
  }
@@ -129,6 +131,25 @@ const Ranked=(()=>{
    controls();if(settings.rankedMode&&!q('#main-menu').open){q('#account-dialog').close();begin()}
   }catch(error){q('#account-status').textContent=error.message}
   finally{q('#account-submit').disabled=false}
+ }
+ function resetPasswordForm(){
+  const form=q('#account-password-form');if(!form)return;
+  form.hidden=true;q('#account-change-password').hidden=false;
+  q('#account-new-password').value=q('#account-new-password-confirm').value='';
+ }
+ async function passwordSubmit(event){
+  event.preventDefault();if(passwordBusy)return;
+  if(!client||!user){q('#account-status').textContent='Please sign in to change your password.';return}
+  const password=q('#account-new-password').value,owner=user.id;
+  if(password.length<10||password.length>128){q('#account-status').textContent='Use a password with 10–128 characters.';return}
+  if(password!==q('#account-new-password-confirm').value){q('#account-status').textContent='Passwords do not match.';return}
+  passwordBusy=true;q('#account-status').textContent='Updating password...';
+  const buttons=['#account-change-password','#account-password-submit','#account-password-cancel'];buttons.forEach(s=>q(s).disabled=true);
+  try{
+   const {error}=await client.auth.updateUser({password});if(error)throw error;
+   if(user?.id===owner){resetPasswordForm();q('#account-status').textContent='Password updated.'}
+  }catch(error){if(user?.id===owner)q('#account-status').textContent=error.message||'The password could not be updated. Try again.'}
+  finally{passwordBusy=false;buttons.forEach(s=>q(s).disabled=false)}
  }
  const HIDDEN_BOARDS_KEY='euclid-hidden-leaderboards-v1';
  let hiddenBoards=new Set(),boardRequest=0;
@@ -163,6 +184,12 @@ const Ranked=(()=>{
  async function init(){
   q('#account-menu').onclick=showAccount;q('#account-close').onclick=()=>q('#account-dialog').close();
   q('#account-login').onclick=()=>setAuthMode('login');q('#account-create').onclick=()=>setAuthMode('register');q('#account-form').onsubmit=authSubmit;
+  if(q('#account-password-form')){
+   q('#account-change-password').onclick=()=>{q('#account-change-password').hidden=true;q('#account-password-form').hidden=false;q('#account-status').textContent='';q('#account-new-password').focus()};
+   q('#account-password-form').onsubmit=passwordSubmit;
+   q('#account-password-cancel').onclick=()=>{resetPasswordForm();q('#account-status').textContent='';q('#account-change-password').focus()};
+  }
+  q('#account-dialog').addEventListener('close',resetPasswordForm);
   q('#account-signout').onclick=async()=>{
    if(settings.rankedMode){const previous={...settings};settings.rankedMode=false;settingsChanged(previous);persist();render();renderTools()}
    await client?.auth.signOut({scope:'local'});user=null;username='';controls();q('#account-status').textContent='Signed out on this device.';
@@ -178,7 +205,7 @@ const Ranked=(()=>{
   if(client){
    const session=(await client.auth.getSession()).data.session;
    if(session){try{const profile=await api({action:'me'});user=session.user;username=profile.username}catch{message='Please sign in again to play ranked.'}}
-   client.auth.onAuthStateChange((event,session)=>{if(event==='SIGNED_OUT'){user=null;username='';if(settings.rankedMode){cancel();message='Sign in again or turn Ranked mode off.'}controls()}else if((event==='SIGNED_IN'||event==='TOKEN_REFRESHED')&&session){const changed=user?.id!==session.user.id;user=session.user;if(changed){cancel();username=user.user_metadata?.username||'';queueMicrotask(async()=>{try{username=(await api({action:'me'})).username;controls();begin()}catch{}})}controls()}});
+   client.auth.onAuthStateChange((event,session)=>{if(event==='SIGNED_OUT'){user=null;username='';if(settings.rankedMode){cancel();message='Sign in again or turn Ranked mode off.'}controls()}else if((event==='SIGNED_IN'||event==='TOKEN_REFRESHED')&&session){const changed=user?.id!==session.user.id;user=session.user;if(changed){resetPasswordForm();cancel();username=user.user_metadata?.username||'';queueMicrotask(async()=>{try{username=(await api({action:'me'})).username;controls();begin()}catch{}})}controls()}});
   }
   ready=true;controls();begin();
  }

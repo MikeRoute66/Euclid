@@ -18,7 +18,7 @@ import uuid
 
 root = Path(__file__).resolve().parents[1]
 parser = argparse.ArgumentParser()
-parser.add_argument('--suite',choices=['entry','ranked','leaderboard','tutorial','onboarding','squareangles','semicircle','book3','book3manual','book3view','book3finalview','learningtools','autoconclusions'],default='entry')
+parser.add_argument('--suite',choices=['entry','ranked','password','leaderboard','tutorial','onboarding','squareangles','semicircle','book3','book3manual','book3view','book3finalview','learningtools','autoconclusions'],default='entry')
 parser.add_argument('--lesson',type=int,choices=range(1,38),default=1)
 parser.add_argument('--from-lesson',type=int,default=1)
 parser.add_argument('--through-lesson',type=int,default=37)
@@ -51,7 +51,13 @@ capture = '<script>window.PROOF_ENTRY_ERRORS=[];addEventListener("error",e=>PROO
 source = (root/'index.html').read_text(encoding='utf-8')
 if options.suite!='onboarding':capture+='<script>localStorage.setItem("euclid-play-started-v1","1");</script>'
 capture+='<script>window.BOOK3_TEST_RANGE='+json.dumps([options.from_lesson,options.through_lesson])+';</script>'
-if options.suite=='ranked':
+if options.suite=='password':
+    account=json.loads((artifacts/'password-test-session.json').read_text(encoding='utf-8'))
+    config=(root/'online-config.js').read_text(encoding='utf-8')
+    storage='sb-'+re.search(r'https://([a-z]+)\.supabase\.co',config).group(1)+'-auth-token'
+    capture+='<script>window.PASSWORD_TEST_ACCOUNT='+json.dumps(account)+';if(!sessionStorage.getItem("password-reload-check"))localStorage.setItem('+json.dumps(storage)+',JSON.stringify(PASSWORD_TEST_ACCOUNT.session));</script>'
+    tests='<script src="tests/password-browser-tests.js"></script>'
+elif options.suite=='ranked':
     account=json.loads((artifacts/'ranked-test-session.json').read_text(encoding='utf-8'))
     capture+='<script>window.RANK_TEST_ACCOUNT='+json.dumps({'username':account['username'],'password':account['password']})+';</script>'
     tests='<script src="tests/ranked-browser-tests.js"></script>'
@@ -299,6 +305,19 @@ try:
         assert evaluate('document.querySelector("#tutorial-title").textContent.includes("Mark a point")&&document.querySelector("#tutorial-progress").textContent.startsWith(Tutorial.lessons.length+" / "+Tutorial.lessons.length)')
         evaluate('document.querySelector("#tutorial-close").click();sessionStorage.removeItem("tutorial-migration-check")')
         report=report.replace('ALL CHECKS PASSED','PASS Native Firefox taps open a bottom menu, scroll to/select a tool, justify a line, and exit to the main menu\nPASS Reload removes retired completion IDs and recovers from a retired resume target\nALL CHECKS PASSED')
+    if options.suite=='password' and 'ALL CHECKS PASSED' in report and 'FAIL ' not in report:
+        first_report=report
+        evaluate("sessionStorage.setItem('password-reload-check','1')")
+        command('WebDriver:Refresh',{})
+        for _ in range(150):
+            report=evaluate('document.querySelector("#qa-result")?.textContent||""')
+            if report:break
+            time.sleep(.1)
+        report=first_report.replace('ALL CHECKS PASSED','')+report
+        if 'FAIL ' not in report:
+            evaluate("document.querySelector('#account-menu').click();document.querySelector('#account-change-password').click();document.querySelector('#account-new-password').blur()")
+            import base64
+            (artifacts/('password-form-'+str(options.width)+'.png')).write_bytes(base64.b64decode(command('WebDriver:TakeScreenshot',{})['value']))
     if options.suite=='onboarding' and 'ALL CHECKS PASSED' in report and 'FAIL ' not in report:
         first_report=report
         evaluate("Tutorial.open();document.querySelector('[data-lesson=\"D1-0\"]').click()")

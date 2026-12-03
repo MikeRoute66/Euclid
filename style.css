@@ -288,6 +288,9 @@ h1{font-size:23px;line-height:1.1;margin:0 0 3px}
 .online-dialog h2{font-size:25px;margin:5px 0 15px}
 .online-dialog p{font-size:13px;line-height:1.45}
 .online-dialog [hidden]{display:none!important}
+.account-actions{display:flex;flex-wrap:wrap;gap:10px}
+.account-actions button{min-height:44px}
+#account-password-form>p{margin:0;color:var(--muted)}
 .online-tabs,.online-actions{display:flex;gap:8px;flex-wrap:wrap}
 .online-tabs [aria-pressed="true"]{color:var(--green);border-color:var(--green)}
 .online-close{float:right}
