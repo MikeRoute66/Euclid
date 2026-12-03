@@ -72,6 +72,7 @@ try:
                 script = '<script src="tests/tool-name-tests.js"></script><script src="tests/mobile-layout-tests.js"></script><script src="tests/feedback-tests.js"></script>'+script
             if args.suite == 'entry':
                 source = source.replace('<head>','<head><script>window.PROOF_ENTRY_ERRORS=[];addEventListener("error",e=>PROOF_ENTRY_ERRORS.push(e.error?.stack||e.message));</script>')
+            source=re.sub(r'<script\b[^>]*data-goatcounter[^>]*>\s*</script>', '', source)
             source=source.replace('<head>','<head><script>localStorage.setItem("euclid-play-started-v1","1");</script>')
             page.write_text(source.replace('</body>', script + '</body>'), encoding='utf-8')
             target = page

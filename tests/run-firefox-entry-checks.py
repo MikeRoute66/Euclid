@@ -18,8 +18,9 @@ import uuid
 
 root = Path(__file__).resolve().parents[1]
 parser = argparse.ArgumentParser()
-parser.add_argument('--suite',choices=['entry','ranked','password','leaderboard','tutorial','onboarding','squareangles','conclusions','semicircle','book3','book3manual','book3view','book3finalview','learningtools','autoconclusions'],default='entry')
+parser.add_argument('--suite',choices=['entry','ranked','password','leaderboard','tutorial','onboarding','squareangles','conclusions','labels','semicircle','book3','book3manual','book3view','book3finalview','learningtools','autoconclusions'],default='entry')
 parser.add_argument('--lesson',type=int,choices=range(1,38),default=1)
+parser.add_argument('--label-stage',help='Limit label checks to one book.proposition')
 parser.add_argument('--from-lesson',type=int,default=1)
 parser.add_argument('--through-lesson',type=int,default=37)
 parser.add_argument('--width',type=int,default=900)
@@ -49,7 +50,9 @@ with socket.socket() as reserve:
                               'user_pref("browser.shell.checkDefaultBrowser",false);')
 capture = '<script>window.PROOF_ENTRY_ERRORS=[];addEventListener("error",e=>PROOF_ENTRY_ERRORS.push(e.error?.stack||e.message));</script>'
 source = (root/'index.html').read_text(encoding='utf-8')
+source = re.sub(r'<script\b[^>]*data-goatcounter[^>]*>\s*</script>', '', source)
 if options.suite!='onboarding':capture+='<script>localStorage.setItem("euclid-play-started-v1","1");</script>'
+capture+='<script>window.LABEL_TEST_STAGE='+json.dumps(options.label_stage)+';</script>'
 capture+='<script>window.BOOK3_TEST_RANGE='+json.dumps([options.from_lesson,options.through_lesson])+';</script>'
 if options.suite=='password':
     account=json.loads((artifacts/'password-test-session.json').read_text(encoding='utf-8'))
@@ -63,6 +66,8 @@ elif options.suite=='ranked':
     tests='<script src="tests/ranked-browser-tests.js"></script>'
 elif options.suite=='leaderboard':
     tests='<script src="tests/leaderboard-browser-tests.js"></script>'
+elif options.suite=='labels':
+    tests='<script src="tests/label-layout-tests.js"></script>'
 elif options.suite=='conclusions':
     tests='<script src="tests/conclusion-browser-tests.js"></script>'
 elif options.suite=='squareangles':
@@ -196,7 +201,7 @@ try:
         if options.suite=='semicircle':evaluate("SEMICIRCLE_QA.check(EuclidCurves.valid(state)&&state.arcs.length===1&&state.arcs[0].points.includes('N'),'The manually drawn semicircle records the intersection N')")
         evaluate("SEMICIRCLE_QA.check(constructionProgress(state,LESSONS[index]).complete,'The entire construction is achievable through manual pointer input');state.lines=[...(LESSONS[index].givens||[]).map(s=>({s,j:'Given'})),...LESSONS[index].proofGuide.map(s=>({s:s.s,j:s.j}))];render();SEMICIRCLE_QA.check(state.completed&&state.lines.every(l=>l.valid),'The manual construction supports the complete source proof');SEMICIRCLE_QA.check(PROOF_ENTRY_ERRORS.length===0,'No uncaught errors in manual construction');SEMICIRCLE_QA.finish()")
     report = ''
-    for attempt in range(10800 if options.suite in ['book3','autoconclusions'] else 900 if options.suite in ['ranked','tutorial'] else 100):
+    for attempt in range(10800 if options.suite in ['book3','autoconclusions'] else 900 if options.suite in ['ranked','tutorial','labels'] else 100):
         result = command('WebDriver:ExecuteScript', {
             'script': 'return JSON.stringify({report:document.querySelector("#qa-result")?.textContent||"",progress:window.BOOK3_TEST_PROGRESS||""})',
             'args': [], 'sandbox': None, 'newSandbox': False})
@@ -307,6 +312,10 @@ try:
         assert evaluate('document.querySelector("#tutorial-title").textContent.includes("Mark a point")&&document.querySelector("#tutorial-progress").textContent.startsWith(Tutorial.lessons.length+" / "+Tutorial.lessons.length)')
         evaluate('document.querySelector("#tutorial-close").click();sessionStorage.removeItem("tutorial-migration-check")')
         report=report.replace('ALL CHECKS PASSED','PASS Native Firefox taps open a bottom menu, scroll to/select a tool, justify a line, and exit to the main menu\nPASS Reload removes retired completion IDs and recovers from a retired resume target\nALL CHECKS PASSED')
+    if options.suite=='labels' and 'ALL CHECKS PASSED' in report and 'FAIL ' not in report:
+        import base64
+        evaluate("document.querySelector('#qa-result').hidden=true;Object.assign(settings,DEFAULT_SETTINGS,{soundEffects:false,skipConstruction:true});saved={};load(EuclidBooks.position('2.1'));setMobileWorkspaceView('construction')")
+        (artifacts/('labels-'+str(options.width)+'.png')).write_bytes(base64.b64decode(command('WebDriver:TakeScreenshot',{})['value']))
     if options.suite=='conclusions' and 'ALL CHECKS PASSED' in report and 'FAIL ' not in report:
         evaluate("document.querySelector('#qa-result').hidden=true;Object.assign(settings,DEFAULT_SETTINGS,{soundEffects:false,skipConstruction:true,skipProof:true,skipJustifications:true});saved={};load(EuclidBooks.position('3.1'));setMobileWorkspaceView('proof');document.querySelector('.proof-conclusion').scrollIntoView({block:'nearest'})")
         import base64
