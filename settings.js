@@ -144,6 +144,7 @@ function inferredProof(value,lesson){
 function practiceMode(){return settings.skipProof?(settings.skipJustifications?(settings.skipConstruction?'Review':'Construction practice'):(settings.skipConstruction?'Justification practice':'Construction and justifications')):settings.skipConstruction?(settings.skipJustifications?'Statement practice':'Proof practice'):settings.skipJustifications?'Statements and construction':'Full challenge'}
 function evaluatePractice(){
  ensurePracticeConstruction();ensurePracticeProof();
+ if(typeof AutomaticStatements!=='undefined'&&!settings.rankedMode)AutomaticStatements.normalize(state,LESSONS[index]);
  let result=(settings.skipJustifications?inferredProof(state,LESSONS[index]):EuclidLogic.grade(state,LESSONS[index])).complete;
  if(settings.skipProof&&settings.skipJustifications)return constructionProgress(state,LESSONS[index]).complete;
  return result&&(!settings.skipProof||constructionProgress(state,LESSONS[index]).complete);
@@ -228,7 +229,7 @@ function learningToolHint(){
   const preferred=route.find(s=>norm(s.s)===norm(value.lines[bad].s))?.j,reference=learningJustification(value,lesson,bad,preferred);
   return reference?{reference,message:'Use this justification on the pending proof line.'}:{message:'Correct the invalid statement before choosing its justification.'};
  }
- const pending=value.lines.findIndex(line=>same(line,step)),bad=value.lines.findIndex(line=>!line.valid),target=pending>=0?pending:bad>=0?bad:value.lines.length;
+ const pending=value.lines.findIndex(line=>same(line,step)),bad=value.lines.findIndex((line,i)=>!line.valid&&i!==AutomaticStatements.conclusionIndex(value,lesson)),target=pending>=0?pending:AutomaticStatements.isConclusion(step.s,lesson)?value.lines.length:bad>=0?bad:AutomaticStatements.insertionIndex(value,lesson,step.s);
  const candidate={s:readableStatement(step.s),j:step.j};if(pending>=0)value.lines[target]=candidate;else value.lines.splice(target,0,candidate);
  const reference=learningJustification(value,lesson,target,step.j);
  return reference?{reference,message:(settings.skipJustifications?'Justification is automatic in this mode. The statement uses: ':'Use this justification for: ')+step.s}:{message:'Establish the missing earlier premise first.'};
@@ -286,9 +287,9 @@ function performLearningStep(){
     }
     return;
    }
-   const pending=state.lines.findIndex(line=>same(line,step)),bad=state.lines.findIndex(line=>!line.valid);
+   const pending=state.lines.findIndex(line=>same(line,step)),bad=state.lines.findIndex((line,i)=>!line.valid&&i!==AutomaticStatements.conclusionIndex(state,lesson));
    // Inserting before an early dependent statement preserves the user's work.
-   const target=pending>=0?pending:bad>=0?bad:state.lines.length;
+   const target=pending>=0?pending:AutomaticStatements.isConclusion(step.s,lesson)?state.lines.length:bad>=0?bad:AutomaticStatements.insertionIndex(state,lesson,step.s);
    const trial=structuredClone(state),candidate={s:readableStatement(step.s),j:step.j};
    if(pending>=0)trial.lines[target]=candidate;else trial.lines.splice(target,0,candidate);
    const reference=learningJustification(trial,lesson,target,step.j);

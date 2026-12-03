@@ -43,3 +43,5 @@ The bundled browser auth client is Supabase JS 2.119.0; its license is in `vendo
 - `python tests/run-firefox-entry-checks.py --suite leaderboard --width 390 --height 844` checks the viewer with all 62 populated boards, independent collapse, remembered visibility, scrolling, safe username rendering, empty results, and refresh failures using mocked board responses.
 - `python tests/leaderboard-api-tests.py` checks the deployed public snapshot and compares each populated board with the individual leaderboard endpoint without creating accounts or changing scores.
 - Existing entry, mobile, audio, and Book I regression suites remain available.
+
+Ranked statement events can include a `before` index to insert a new line ahead of the unnumbered conclusion. The server checks that this is an integer within the current proof, and validates the resulting proof in that order. Earlier append-only events remain supported.

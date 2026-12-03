@@ -28,7 +28,7 @@ addEventListener('load',async()=>{
      if(target<0)throw Error('Missing automatic conclusion: '+step.s);
      if(!settings.skipJustifications)check(!state.lines[target].j,lesson.key+' supplied wording still needs a justification');
     }else{
-     target=state.lines.length;$('#statement').value=ProofScopes.display(step.s,lesson);$('#lineform').dispatchEvent(new Event('submit',{bubbles:true,cancelable:true}));await settle();
+     target=AutomaticStatements.insertionIndex(state,lesson,step.s);$('#statement').value=ProofScopes.display(step.s,lesson);$('#lineform').dispatchEvent(new Event('submit',{bubbles:true,cancelable:true}));await settle();
     }
     if(!settings.skipJustifications){justify(target);await settle()}
    }

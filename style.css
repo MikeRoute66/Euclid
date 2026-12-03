@@ -291,6 +291,9 @@ h1{font-size:23px;line-height:1.1;margin:0 0 3px}
 .account-actions{display:flex;flex-wrap:wrap;gap:10px}
 .account-actions button{min-height:44px}
 #account-password-form>p{margin:0;color:var(--muted)}
+.proofline.proof-conclusion{grid-template-columns:minmax(0,1fr) 24px;margin-top:10px;border-top:1px solid var(--green)}
+.proof-conclusion>.num{display:none}
+.conclusion-label{display:block;font-size:10px;letter-spacing:.1em;text-transform:uppercase;color:var(--green);margin:3px 0 5px}
 .online-tabs,.online-actions{display:flex;gap:8px;flex-wrap:wrap}
 .online-tabs [aria-pressed="true"]{color:var(--green);border-color:var(--green)}
 .online-close{float:right}

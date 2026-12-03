@@ -18,7 +18,7 @@ import uuid
 
 root = Path(__file__).resolve().parents[1]
 parser = argparse.ArgumentParser()
-parser.add_argument('--suite',choices=['entry','ranked','password','leaderboard','tutorial','onboarding','squareangles','semicircle','book3','book3manual','book3view','book3finalview','learningtools','autoconclusions'],default='entry')
+parser.add_argument('--suite',choices=['entry','ranked','password','leaderboard','tutorial','onboarding','squareangles','conclusions','semicircle','book3','book3manual','book3view','book3finalview','learningtools','autoconclusions'],default='entry')
 parser.add_argument('--lesson',type=int,choices=range(1,38),default=1)
 parser.add_argument('--from-lesson',type=int,default=1)
 parser.add_argument('--through-lesson',type=int,default=37)
@@ -63,6 +63,8 @@ elif options.suite=='ranked':
     tests='<script src="tests/ranked-browser-tests.js"></script>'
 elif options.suite=='leaderboard':
     tests='<script src="tests/leaderboard-browser-tests.js"></script>'
+elif options.suite=='conclusions':
+    tests='<script src="tests/conclusion-browser-tests.js"></script>'
 elif options.suite=='squareangles':
     tests='<script src="tests/square-angle-browser-tests.js"></script>'
 elif options.suite=='onboarding':
@@ -305,6 +307,10 @@ try:
         assert evaluate('document.querySelector("#tutorial-title").textContent.includes("Mark a point")&&document.querySelector("#tutorial-progress").textContent.startsWith(Tutorial.lessons.length+" / "+Tutorial.lessons.length)')
         evaluate('document.querySelector("#tutorial-close").click();sessionStorage.removeItem("tutorial-migration-check")')
         report=report.replace('ALL CHECKS PASSED','PASS Native Firefox taps open a bottom menu, scroll to/select a tool, justify a line, and exit to the main menu\nPASS Reload removes retired completion IDs and recovers from a retired resume target\nALL CHECKS PASSED')
+    if options.suite=='conclusions' and 'ALL CHECKS PASSED' in report and 'FAIL ' not in report:
+        evaluate("document.querySelector('#qa-result').hidden=true;Object.assign(settings,DEFAULT_SETTINGS,{soundEffects:false,skipConstruction:true,skipProof:true,skipJustifications:true});saved={};load(EuclidBooks.position('3.1'));setMobileWorkspaceView('proof');document.querySelector('.proof-conclusion').scrollIntoView({block:'nearest'})")
+        import base64
+        (artifacts/('conclusion-'+str(options.width)+'.png')).write_bytes(base64.b64decode(command('WebDriver:TakeScreenshot',{})['value']))
     if options.suite=='password' and 'ALL CHECKS PASSED' in report and 'FAIL ' not in report:
         first_report=report
         evaluate("sessionStorage.setItem('password-reload-check','1')")

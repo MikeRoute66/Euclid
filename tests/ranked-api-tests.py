@@ -75,6 +75,9 @@ try:
     check(new['bestMs']==min(result['elapsedMs'],new['elapsedMs']),'Only the player\'s fastest time is retained')
     for stage in (['3.'+str(n) for n in range(int(os.environ.get('EUCLID_BOOK3_FROM','1')),int(os.environ.get('EUCLID_BOOK3_THROUGH','37'))+1)] if '--book3-only' in __import__('sys').argv else ['1.4','1.27','1.45','2.1','2.9','2.10','2.14','3.1','3.2','3.3','3.4','3.5','3.6','3.7']):
         events=fixtures[stage]
+        if stage=='3.1' and '--conclusion-insertion' in __import__('sys').argv:
+            before=max(event['line'] for event in events if event['kind']=='justify')
+            events=[*events,{'kind':'statement','statement':'AB = AB','line':None,'before':before},{'kind':'select','reference':'CN1'},{'kind':'justify','line':before,'reference':'CN1'}]
         if stage=='3.27' and os.environ.get('EUCLID_BOOK3_ALIAS')=='1':
             events=[];statement=None
             for event in fixtures[stage]:

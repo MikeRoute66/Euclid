@@ -29,7 +29,7 @@ function replay(key,events){
   }else if(event.kind==='statement'){
    if(typeof event.statement!=='string'||!event.statement.trim()||event.statement.length>500||state.lines.length>=500)throw Error('Invalid statement.');
    const s=readableStatement(event.statement);snapshot();
-   if(event.line===null)state.lines.push({s,j:null});
+   if(event.line===null){const before=event.before??state.lines.length;if(!Number.isInteger(before)||before<0||before>state.lines.length)throw Error('Invalid insertion position.');state.lines.splice(before,0,{s,j:null});}
    else {if(!integer(event.line))throw Error('Invalid proof line.');state.lines[event.line].s=s}
   }else if(event.kind==='justify'){
    if(!integer(event.line)||!tool||tool[1]!==event.reference)throw Error('Invalid justification.');
